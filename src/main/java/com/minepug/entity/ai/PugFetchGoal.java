@@ -32,8 +32,9 @@ public class PugFetchGoal extends Goal {
 	private static final double OWNER_RANGE = 24.0D;
 	private static final double TOY_REACH_DISTANCE = 1.2D;
 	private static final double RETURN_DISTANCE = 2.5D;
-	private static final double MIN_THROW_DISTANCE_FROM_OWNER = 3.0D;
-	private static final double AVAILABLE_NEAR_OWNER_RANGE = 10.0D;
+	private static final double MIN_THROW_DISTANCE_FROM_OWNER = 5.0D;
+	/** Radio alrededor del dueño en el que un juguete ya cuenta como "disponible". */
+	private static final double AVAILABLE_NEAR_OWNER_RANGE = 4.0D;
 	private static final int CIRCLE_TIME = 80;
 	private static final int MAX_EXTRA_CIRCLE_TIME = 60;
 	private static final double CIRCLE_RADIUS = 2.5D;
