@@ -162,8 +162,8 @@ def paint(palette, seed):
             p.fill(rect, "C" if name == "bottom" else "F")
         p.fill(faces(u, v, w, h, d)["top"], "D")
 
-    # Pecho plano de sentado 8x8.5x5 en (0, 40): panel crema delante.
-    c = faces(0, 40, 8, 9, 5)
+    # Pecho plano de sentado 8x7x5 en (0, 40): panel crema delante.
+    c = faces(0, 40, 8, 7, 5)
     p.fill(c["top"], "F")
     p.fill(c["bottom"], "C")
     for side in ("side1", "side2", "back"):
@@ -176,12 +176,10 @@ def paint(palette, seed):
         "FCCCCCCF",
         "FCCCCCCF",
         "FCCCCCCF",
-        "FCCCCCCF",
-        "FCCCCCCF",
     ], jitter=4)
 
-    # Patas delanteras 3.5x5x3 en (28, 40) (se pinta 4 de ancho).
-    fl = faces(28, 40, 4, 5, 3)
+    # Patas delanteras 3.5x7x3 en (28, 40) (se pinta 4 de ancho).
+    fl = faces(28, 40, 4, 7, 3)
     p.fill(fl["top"], "F")
     p.fill(fl["bottom"], "S")
     for side in ("side1", "front", "side2", "back"):

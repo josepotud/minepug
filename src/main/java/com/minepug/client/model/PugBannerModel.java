@@ -82,14 +82,14 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		);
 
 		// Pecho plano de cuando está sentado (solo se ve entonces): un bloque
-		// vertical 8x9x5 que tapa la cara delantera inclinada del cuerpo
+		// vertical 8x7x5 que tapa la cara delantera inclinada del cuerpo
 		// girado. Su cara de delante es el panel crema del banner. Va 0.1 más
 		// ancho por lado que el cuerpo para no compartir plano con él.
 		root.addOrReplaceChild(
 				"chest",
 				CubeListBuilder.create().texOffs(0, 40)
-						.addBox(-4.0F, -9.0F, -5.0F, 8.0F, 9.0F, 5.0F, new CubeDeformation(0.1F, 0.0F, 0.0F)),
-				PartPose.offset(0.0F, 19.5F, -2.0F)
+						.addBox(-4.0F, -7.0F, -5.0F, 8.0F, 7.0F, 5.0F, new CubeDeformation(0.1F, 0.0F, 0.0F)),
+				PartPose.offset(0.0F, 17.5F, -2.0F)
 		);
 
 		// Cuerpo compacto 8x7x12, sin rotar (el pivote en su centro).
@@ -110,13 +110,14 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		);
 
 		// Patas cortas y gruesas (3x5x3). Las delanteras son algo más anchas
-		// (3.5) y van más separadas, a ras de los lados del cuerpo.
+		// (3.5), más largas (7, empiezan dentro del cuerpo y llegan hasta el
+		// pecho de sentado) y van más separadas, a ras de los lados del cuerpo.
 		CubeListBuilder leg = CubeListBuilder.create().texOffs(0, 32).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F);
-		CubeListBuilder frontLeg = CubeListBuilder.create().texOffs(28, 40).addBox(-1.75F, 0.0F, -1.5F, 3.5F, 5.0F, 3.0F);
+		CubeListBuilder frontLeg = CubeListBuilder.create().texOffs(28, 40).addBox(-1.75F, 0.0F, -1.5F, 3.5F, 7.0F, 3.0F);
 		root.addOrReplaceChild("right_hind_leg", leg, PartPose.offset(-2.0F, 19.0F, 4.5F));
 		root.addOrReplaceChild("left_hind_leg", leg, PartPose.offset(2.0F, 19.0F, 4.5F));
-		root.addOrReplaceChild("right_front_leg", frontLeg, PartPose.offset(-2.2F, 19.0F, -4.0F));
-		root.addOrReplaceChild("left_front_leg", frontLeg, PartPose.offset(2.2F, 19.0F, -4.0F));
+		root.addOrReplaceChild("right_front_leg", frontLeg, PartPose.offset(-2.2F, 17.0F, -4.0F));
+		root.addOrReplaceChild("left_front_leg", frontLeg, PartPose.offset(2.2F, 17.0F, -4.0F));
 
 		return LayerDefinition.create(mesh, 64, 64);
 	}
@@ -200,13 +201,15 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 
 		this.head.y += 7.5F;
 
+		// (Las patas delanteras miden 7: el pivote va 2 más atrás para que
+		// asomen lo mismo que antes.)
 		this.rightFrontLeg.xRot = (float) (-Math.PI / 2.0);
-		this.rightFrontLeg.y += 3.5F;
-		this.rightFrontLeg.z -= 1.0F;
+		this.rightFrontLeg.y += 5.5F;
+		this.rightFrontLeg.z += 1.0F;
 		this.rightFrontLeg.zRot = 0.1F;
 		this.leftFrontLeg.xRot = (float) (-Math.PI / 2.0);
-		this.leftFrontLeg.y += 3.5F;
-		this.leftFrontLeg.z -= 1.0F;
+		this.leftFrontLeg.y += 5.5F;
+		this.leftFrontLeg.z += 1.0F;
 		this.leftFrontLeg.zRot = -0.1F;
 
 		this.rightHindLeg.xRot = (float) (Math.PI / 2.0);
