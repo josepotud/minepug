@@ -52,6 +52,10 @@ public class PugFetchGoal extends Goal {
 	private static final int FIGHT_BARK_COOLDOWN = 30;
 	/** Tiempo máximo de posesión del juguete: luego lo tira. */
 	private static final int MAX_CARRY_TIME = 400;
+	/** Tiempo máximo para llegar hasta el juguete. */
+	private static final int APPROACH_TIMEOUT = 300;
+	/** Retraso de recogida mientras lo lleva (se renueva cada tick). */
+	private static final int CARRY_PICKUP_DELAY = 40;
 
 	private enum Phase {
 		GO_TO_TOY,
@@ -70,6 +74,7 @@ public class PugFetchGoal extends Goal {
 	private int circleTicks;
 	private int carryTicks;
 	private int fightTicks;
+	private int approachTicks;
 	private int barkTicks;
 	private double circleAngle;
 	private double circleDirection;
@@ -151,6 +156,7 @@ public class PugFetchGoal extends Goal {
 		this.fought = false;
 		this.rival = null;
 		this.phase = Phase.GO_TO_TOY;
+		this.approachTicks = APPROACH_TIMEOUT;
 		this.circleAngle = this.pug.getRandom().nextDouble() * Math.PI * 2.0;
 		this.circleDirection = this.pug.getRandom().nextBoolean() ? 1.0D : -1.0D;
 		this.pug.setPugFetchTarget(this.toy);
@@ -161,6 +167,13 @@ public class PugFetchGoal extends Goal {
 		if (this.toy == null) {
 			this.finished = true;
 			return;
+		}
+
+		// Mientras lo lleva en la boca nadie lo puede coger. El retraso es
+		// corto y se renueva: si el carlino muere o se descarga con el
+		// juguete encima, este no se queda "imposible de recoger".
+		if (this.carrying && this.toy.getVehicle() == this.pug) {
+			this.toy.setPickUpDelay(CARRY_PICKUP_DELAY);
 		}
 
 		// ¿Otro carlino quiere la misma pelota? Pelea sin daño.
@@ -246,6 +259,11 @@ public class PugFetchGoal extends Goal {
 	}
 
 	private void tickGoToToy() {
+		// Si no llega (pelota tras una valla, en un tejado...), se rinde.
+		if (--this.approachTicks <= 0) {
+			this.finished = true;
+			return;
+		}
 		this.pug.getLookControl().setLookAt(this.toy, 20.0F, this.pug.getMaxHeadXRot());
 		if (this.pug.distanceTo(this.toy) > TOY_REACH_DISTANCE) {
 			this.pug.getNavigation().moveTo(this.toy, 1.2D);
@@ -255,7 +273,7 @@ public class PugFetchGoal extends Goal {
 		// Recoge el juguete: se lo lleva "en la boca" (montado encima).
 		this.pug.getNavigation().stop();
 		if (this.toy.startRiding(this.pug)) {
-			this.toy.setPickUpDelay(32767);
+			this.toy.setPickUpDelay(CARRY_PICKUP_DELAY);
 			this.carrying = true;
 		}
 		if (this.pug.isFetchBringer()) {

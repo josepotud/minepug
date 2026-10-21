@@ -1,5 +1,8 @@
 {
 	"entity.minepug.pug": "Pug",
 	"item.minepug.pug_spawn_egg": "Pug Spawn Egg",
-	"item.minepug.pug_ball": "Pug Ball"
+	"item.minepug.pug_ball": "Pug Ball",
+	"entity.minepug.pug_ball": "Pug Ball",
+	"command.minepug.pugstyle.current": "Pug style: %s (use /pugstyle banner or /pugstyle classic)",
+	"command.minepug.pugstyle.set": "Pugs now look: %s"
 }

@@ -6,7 +6,6 @@ import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -44,7 +43,6 @@ public class PugZoomiesGoal extends Goal {
 	private static final float PASSIVE_ENCOUNTER_CHANCE = 0.75F;
 	private static final float DOG_REUNION_CHANCE = 0.5F;
 	private static final int RANDOM_ZOOMIES_CHANCE = 1400;
-	private static final int OWNER_REUNION_TICKS = 2400;
 	private static final float OWNER_REUNION_CHANCE = 0.9F;
 	private static final float TAIL_CHASE_RANDOM_CHANCE = 0.3F;
 
@@ -122,17 +120,12 @@ public class PugZoomiesGoal extends Goal {
 		boolean trigger = false;
 
 		// Reencuentro con el dueño.
-		LivingEntity owner = this.pug.getOwner();
-		if (owner != null) {
-			double ownerDistance = this.pug.distanceTo(owner);
-			if (ownerDistance <= ENCOUNTER_RANGE * 1.5D) {
-				if (this.pug.pugOwnerAwaySince(OWNER_REUNION_TICKS)
-						&& this.pug.getRandom().nextFloat() < OWNER_REUNION_CHANCE) {
-					this.ownerReunion = true;
-					trigger = true;
-				}
-				this.pug.pugMarkOwnerSeen();
-			}
+		// (El carlino apunta cuándo ve al dueño en PugEntity.aiStep, así
+		// que solo cuenta como reencuentro si de verdad llevaba rato sin verlo.)
+		if (this.pug.pugConsumeOwnerReunion()
+				&& this.pug.getRandom().nextFloat() < OWNER_REUNION_CHANCE) {
+			this.ownerReunion = true;
+			trigger = true;
 		}
 
 		double encounterRange = ENCOUNTER_RANGE * this.pug.getAmbientDistanceMultiplier();

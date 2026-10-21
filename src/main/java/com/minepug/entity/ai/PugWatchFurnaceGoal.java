@@ -28,6 +28,7 @@ public class PugWatchFurnaceGoal extends Goal {
 	private static final int RESCAN_INTERVAL = 40;
 	private static final int OWNER_CHASE_TIMEOUT = 200;
 	private static final double OWNER_ABANDON_MAX_DISTANCE = 40.0D;
+	private static final int APPROACH_TIMEOUT = 200;
 
 	private enum Phase {
 		GO_TO_FURNACE,
@@ -43,6 +44,7 @@ public class PugWatchFurnaceGoal extends Goal {
 	private int cooldownTicks;
 	private int rescanTicks;
 	private int ownerChaseTicks;
+	private int approachTicks;
 	private boolean finished;
 
 	public PugWatchFurnaceGoal(PugEntity pug) {
@@ -75,6 +77,7 @@ public class PugWatchFurnaceGoal extends Goal {
 		this.phase = Phase.GO_TO_FURNACE;
 		this.watchTicks = WATCH_TIME + this.pug.getRandom().nextInt(MAX_EXTRA_WATCH_TIME);
 		this.rescanTicks = 0;
+		this.approachTicks = APPROACH_TIMEOUT;
 	}
 
 	@Override
@@ -87,6 +90,11 @@ public class PugWatchFurnaceGoal extends Goal {
 	}
 
 	private void tickGoToFurnace() {
+		// Si no llega (horno en otro piso, tras una pared...), se rinde.
+		if (--this.approachTicks <= 0) {
+			this.finished = true;
+			return;
+		}
 		this.rescanTicks--;
 		if (this.rescanTicks <= 0) {
 			this.rescanTicks = RESCAN_INTERVAL;

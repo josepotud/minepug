@@ -33,11 +33,15 @@ public class PugChaseThreatGoal extends Goal {
 	private static final int RESCAN_INTERVAL = 20;
 	private static final int BARK_COOLDOWN = 60;
 	private static final double CHASE_SPEED = 1.35D;
+	private static final int LOST_TIMEOUT = 60;
+	private static final int GIVE_UP_COOLDOWN = 200;
 
 	private final PugEntity pug;
 	private final ServerLevel level;
 	private Mob threat;
 	private int rescanTicks;
+	private int lostTicks;
+	private int cooldownTicks;
 
 	public PugChaseThreatGoal(PugEntity pug) {
 		this.pug = pug;
@@ -47,7 +51,11 @@ public class PugChaseThreatGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (!this.pug.canPugRoam()) {
+		if (this.cooldownTicks > 0) {
+			this.cooldownTicks--;
+			return false;
+		}
+		if (!this.pug.canPugReactToDanger()) {
 			return false;
 		}
 		this.threat = this.findThreat(DETECT_RANGE);
@@ -58,13 +66,15 @@ public class PugChaseThreatGoal extends Goal {
 	public boolean canContinueToUse() {
 		return this.threat != null
 				&& this.threat.isAlive()
-				&& this.pug.canPugRoam()
+				&& this.pug.canPugReactToDanger()
+				&& this.lostTicks < LOST_TIMEOUT
 				&& this.pug.distanceToSqr(this.threat) <= ABANDON_RANGE * ABANDON_RANGE;
 	}
 
 	@Override
 	public void start() {
 		this.rescanTicks = 0;
+		this.lostTicks = 0;
 		this.pug.setIsInterested(true);
 		this.bark();
 	}
@@ -85,16 +95,28 @@ public class PugChaseThreatGoal extends Goal {
 		}
 
 		this.pug.getLookControl().setLookAt(this.threat, 20.0F, this.pug.getMaxHeadXRot());
+		boolean reachable = true;
 		if (this.pug.distanceTo(this.threat) > KEEP_DISTANCE) {
-			this.pug.getNavigation().moveTo(this.threat, CHASE_SPEED);
+			reachable = this.pug.getNavigation().moveTo(this.threat, CHASE_SPEED);
 		} else {
 			this.pug.getNavigation().stop();
+		}
+		// Si lo pierde de vista o no hay camino (monstruo en una cueva bajo
+		// la casa, tras una pared...), al rato deja de perseguirlo.
+		if (!reachable || !this.pug.getSensing().hasLineOfSight(this.threat)) {
+			this.lostTicks++;
+		} else {
+			this.lostTicks = 0;
 		}
 		this.bark();
 	}
 
 	@Override
 	public void stop() {
+		if (this.lostTicks >= LOST_TIMEOUT) {
+			// Se ha rendido: un rato sin volver a intentarlo.
+			this.cooldownTicks = GIVE_UP_COOLDOWN;
+		}
 		this.threat = null;
 		this.pug.setIsInterested(false);
 		this.pug.getNavigation().stop();
@@ -125,6 +147,7 @@ public class PugChaseThreatGoal extends Goal {
 						&& !(mob instanceof Creeper)
 						&& !(mob instanceof Ghast)
 						&& !(mob instanceof Warden)
+						&& this.pug.getSensing().hasLineOfSight(mob)
 		);
 		if (hostiles.isEmpty()) {
 			return null;

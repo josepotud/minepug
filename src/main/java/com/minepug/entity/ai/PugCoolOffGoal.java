@@ -22,6 +22,7 @@ public class PugCoolOffGoal extends Goal {
 	private static final int MAX_EXTRA_COOLDOWN_TICKS = 600;
 	private static final int RESCAN_INTERVAL = 60;
 	private static final int RANDOM_CHANCE = 60;
+	private static final int APPROACH_TIMEOUT = 200;
 
 	private final PugEntity pug;
 	private final ServerLevel level;
@@ -29,6 +30,7 @@ public class PugCoolOffGoal extends Goal {
 	private int lieTicks;
 	private int cooldownTicks;
 	private int rescanTicks;
+	private int approachTicks;
 	private boolean lying;
 	private boolean finished;
 
@@ -74,6 +76,7 @@ public class PugCoolOffGoal extends Goal {
 		this.finished = false;
 		this.lying = false;
 		this.rescanTicks = 0;
+		this.approachTicks = APPROACH_TIMEOUT;
 		this.lieTicks = LIE_TIME + this.pug.getRandom().nextInt(MAX_EXTRA_LIE_TIME);
 	}
 
@@ -86,12 +89,16 @@ public class PugCoolOffGoal extends Goal {
 				this.finished = true;
 				return;
 			}
-			if (this.waterPos == null) {
+			if (this.waterPos == null && !this.lying && this.approachTicks > 0) {
 				this.waterPos = this.findWater();
 			}
 		}
 
 		if (!this.lying) {
+			// Si no consigue llegar al agua, se tumba donde esté.
+			if (this.waterPos != null && --this.approachTicks <= 0) {
+				this.waterPos = null;
+			}
 			if (this.waterPos != null) {
 				Vec3 center = Vec3.atCenterOf(this.waterPos);
 				this.pug.getLookControl().setLookAt(center.x, center.y, center.z, 20.0F, this.pug.getMaxHeadXRot());

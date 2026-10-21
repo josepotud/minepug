@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 
@@ -23,8 +24,10 @@ public class PugEatDroppedFoodGoal extends Goal {
 	private static final int SNIFF_TICKS = 30;
 	private static final int EAT_TICKS = 15;
 	private static final int COOLDOWN_TICKS = 200;
+	private static final int APPROACH_TIMEOUT = 200;
 
 	private final PugEntity pug;
+	private int approachTicks;
 	private final ServerLevel level;
 	private ItemEntity targetItem;
 	private int sniffTicks;
@@ -79,6 +82,7 @@ public class PugEatDroppedFoodGoal extends Goal {
 		this.eatTicks = 0;
 		this.sniffed = false;
 		this.finished = false;
+		this.approachTicks = APPROACH_TIMEOUT;
 	}
 
 	@Override
@@ -93,6 +97,12 @@ public class PugEatDroppedFoodGoal extends Goal {
 		double distance = this.pug.distanceTo(this.targetItem);
 
 		if (distance > REACH_DISTANCE) {
+			// Si no llega (objeto en un hoyo, tras un cristal...), se rinde.
+			if (--this.approachTicks <= 0) {
+				this.cooldownTicks = COOLDOWN_TICKS;
+				this.finished = true;
+				return;
+			}
 			this.pug.getNavigation().moveTo(this.targetItem, 1.2D);
 			this.sniffTicks = 0;
 			this.sniffed = false;
@@ -121,7 +131,14 @@ public class PugEatDroppedFoodGoal extends Goal {
 		// Fase 2: es comida, se la come con un breve retraso más.
 		this.eatTicks++;
 		if (this.eatTicks >= EAT_TICKS) {
-			this.targetItem.discard();
+			// Se come uno solo, no el montón entero.
+			ItemStack remaining = this.targetItem.getItem().copy();
+			remaining.shrink(1);
+			if (remaining.isEmpty()) {
+				this.targetItem.discard();
+			} else {
+				this.targetItem.setItem(remaining);
+			}
 			this.pug.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.2F);
 			this.cooldownTicks = COOLDOWN_TICKS;
 			this.finished = true;

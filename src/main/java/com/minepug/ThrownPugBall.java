@@ -33,10 +33,11 @@ public class ThrownPugBall extends ThrowableItemProjectile {
 	protected void onHit(HitResult result) {
 		super.onHit(result);
 		if (!this.level().isClientSide()) {
-			// Al aterrizar (o chocar) deja la pelota en el suelo, entera.
+			// Al aterrizar (o chocar) deja la pelota en el suelo, entera
+			// (conservando su nombre si se lo has puesto en el yunque).
 			ItemEntity dropped = new ItemEntity(
 					this.level(), this.getX(), this.getY(), this.getZ(),
-					new ItemStack(MinepugItems.PUG_BALL)
+					this.getItem().copyWithCount(1)
 			);
 			dropped.setPickUpDelay(10);
 			this.level().addFreshEntity(dropped);

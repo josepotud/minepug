@@ -22,10 +22,14 @@ public class PugAlertGoal extends Goal {
 	private static final Identifier WOLF_GROWL = Identifier.withDefaultNamespace("entity.wolf.growl");
 	private static final double ALERT_RANGE = 12.0D;
 	private static final int BARK_COOLDOWN = 60;
+	private static final int ALERT_TIME = 80;
+	private static final int ALERT_COOLDOWN = 100;
 
 	private final PugEntity pug;
 	private final ServerLevel level;
 	private Mob threat;
+	private int alertTicks;
+	private int cooldownTicks;
 
 	public PugAlertGoal(PugEntity pug) {
 		this.pug = pug;
@@ -35,11 +39,19 @@ public class PugAlertGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
+		if (this.cooldownTicks > 0) {
+			this.cooldownTicks--;
+			return false;
+		}
+		if (this.pug.getTarget() != null) {
+			return false;
+		}
 		AABB area = this.pug.getBoundingBox().inflate(ALERT_RANGE);
 		List<Mob> hostiles = this.level.getEntities(EntityTypeTest.forClass(Mob.class), area, mob ->
 				mob != this.pug
 						&& mob.isAlive()
 						&& mob.getType().getCategory() == MobCategory.MONSTER
+						&& this.pug.getSensing().hasLineOfSight(mob)
 		);
 		if (hostiles.isEmpty()) {
 			return false;
@@ -52,11 +64,20 @@ public class PugAlertGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return this.threat != null && this.threat.isAlive();
+		// La alerta dura un rato y se corta si el monstruo se aleja o deja de
+		// verse: si no, el carlino se quedaría mirándolo para siempre y no
+		// seguiría al dueño (este goal ocupa la mirada).
+		return this.threat != null
+				&& this.threat.isAlive()
+				&& this.pug.getTarget() == null
+				&& this.alertTicks-- > 0
+				&& this.pug.distanceToSqr(this.threat) <= ALERT_RANGE * ALERT_RANGE
+				&& this.pug.getSensing().hasLineOfSight(this.threat);
 	}
 
 	@Override
 	public void start() {
+		this.alertTicks = ALERT_TIME;
 		if (this.pug.canPugBark(BARK_COOLDOWN)) {
 			this.pug.markPugBarked();
 			this.pug.level().registryAccess().lookupOrThrow(Registries.SOUND_EVENT)
@@ -77,5 +98,7 @@ public class PugAlertGoal extends Goal {
 	public void stop() {
 		this.pug.setIsInterested(false);
 		this.threat = null;
+		// Un respiro antes de volver a alertar, para que pueda seguir al dueño.
+		this.cooldownTicks = ALERT_COOLDOWN;
 	}
 }

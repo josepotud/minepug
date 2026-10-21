@@ -71,17 +71,19 @@ public class PugSplootGoal extends Goal {
 		if (this.pug.getRandom().nextInt(CHECK_CHANCE) != 0) {
 			return false;
 		}
-		return this.findRestSpot();
+		// Busca una cama o un cojín; si no hay, se tumba donde esté.
+		this.findRestSpot();
+		return true;
 	}
 
-	/** Busca sitio para tumbarse: primero una cama, luego un cojín. */
-	private boolean findRestSpot() {
-		this.bedPos = this.findBed();
-		if (this.bedPos != null) {
-			return true;
-		}
+	/** Busca sitio para tumbarse: primero un cojín, luego una cama. */
+	private void findRestSpot() {
 		this.cushion = this.findCushion();
-		return this.cushion != null;
+		if (this.cushion != null) {
+			this.bedPos = null;
+			return;
+		}
+		this.bedPos = this.findBed();
 	}
 
 	@Override
@@ -201,7 +203,8 @@ public class PugSplootGoal extends Goal {
 	@Override
 	public void stop() {
 		this.pug.setVoluntaryLying(false);
-		if (this.pug.getVehicle() != null) {
+		// Se baja del cojín (pero no de una barca o vagoneta).
+		if (this.pug.getVehicle() instanceof Cushion) {
 			this.pug.stopRiding();
 		}
 		this.pug.getNavigation().stop();

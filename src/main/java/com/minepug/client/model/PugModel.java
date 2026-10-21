@@ -169,7 +169,9 @@ public class PugModel extends EntityModel<WolfRenderState> {
 	 * escaladas por la edad, igual que hace el modelo del lobo vanilla).
 	 */
 	private void setSittingPose(WolfRenderState state) {
-		float ageScale = state.ageScale;
+		// El renderer ya escala el modelo entero para los cachorros, así que
+		// los desplazamientos de la pose no se escalan otra vez.
+		float ageScale = 1.0F;
 
 		this.body.y += 4.0F * ageScale;
 		this.body.z -= 2.0F * ageScale;
@@ -203,7 +205,7 @@ public class PugModel extends EntityModel<WolfRenderState> {
 	 * el suelo (y=24), y +xRot gira la pata hacia atrás.
 	 */
 	private void setSplootPose(WolfRenderState state) {
-		float ageScale = state.ageScale;
+		float ageScale = 1.0F;
 
 		// La panza baja hasta tocar el suelo.
 		this.body.y += 1.8F * ageScale;

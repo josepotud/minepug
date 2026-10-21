@@ -16,6 +16,7 @@ import com.minepug.entity.ai.PugWatchFurnaceGoal;
 import com.minepug.entity.ai.PugZoomiesGoal;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
@@ -29,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -38,6 +40,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -161,6 +164,10 @@ public class PugEntity extends Wolf {
 	 * y cualquier alimento con propiedades de comida (carne, etc.).
 	 */
 	public boolean isPugSnack(ItemStack stack) {
+		// Las manzanas doradas no son chuches: que no se coma el botín.
+		if (stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+			return false;
+		}
 		return stack.is(ItemTags.WOLF_FOOD) || stack.has(DataComponents.FOOD);
 	}
 
@@ -251,6 +258,50 @@ public class PugEntity extends Wolf {
 	public void aiStep() {
 		super.aiStep();
 		this.pugMaybeFart();
+		if (!this.level().isClientSide() && this.tickCount % 10 == 0) {
+			this.pugTrackOwner();
+			this.pugDropStrayToys();
+		}
+	}
+
+	/**
+	 * Apunta cuándo ve al dueño. Si llevaba más de {@link #OWNER_REUNION_TICKS}
+	 * sin verlo, queda pendiente un reencuentro (lo celebra el goal de zoomies).
+	 */
+	private void pugTrackOwner() {
+		LivingEntity owner = this.getOwner();
+		if (owner == null || this.distanceTo(owner) > OWNER_SEEN_RANGE) {
+			return;
+		}
+		if (this.pugOwnerAwaySince(OWNER_REUNION_TICKS)) {
+			this.pugOwnerReunionTick = this.tickCount;
+		}
+		this.pugMarkOwnerSeen();
+	}
+
+	/**
+	 * Si lleva un juguete montado encima pero ya no lo está jugando (p. ej.
+	 * tras recargar el mundo), lo suelta para que se pueda recoger.
+	 */
+	private void pugDropStrayToys() {
+		if (this.pugFetchTarget != null) {
+			return;
+		}
+		for (Entity passenger : List.copyOf(this.getPassengers())) {
+			if (passenger instanceof ItemEntity item) {
+				item.stopRiding();
+				item.setDefaultPickUpDelay();
+			}
+		}
+	}
+
+	@Override
+	protected void removePassenger(Entity passenger) {
+		super.removePassenger(passenger);
+		// Si se baja el juguete (muere, se descarga...), que se pueda recoger.
+		if (passenger instanceof ItemEntity item) {
+			item.setDefaultPickUpDelay();
+		}
 	}
 
 	public float getClinginess() {
@@ -410,6 +461,19 @@ public class PugEntity extends Wolf {
 		this.pugLastOwnerSeenTick = this.tickCount;
 	}
 
+	private static final double OWNER_SEEN_RANGE = 12.0D;
+	private static final int OWNER_REUNION_TICKS = 2400;
+	/** Un reencuentro pendiente caduca si no se celebra en este tiempo. */
+	private static final int OWNER_REUNION_WINDOW = 200;
+	private int pugOwnerReunionTick = -100000;
+
+	/** ¿Acaba de reencontrarse con el dueño? (Solo devuelve true una vez.) */
+	public boolean pugConsumeOwnerReunion() {
+		boolean pending = this.tickCount - this.pugOwnerReunionTick < OWNER_REUNION_WINDOW;
+		this.pugOwnerReunionTick = -100000;
+		return pending;
+	}
+
 	/** Cooldown compartido de ladrido (lo usan el goal de alerta y el de persecución). */
 	private int pugLastBarkTick = -1000;
 
@@ -428,15 +492,46 @@ public class PugEntity extends Wolf {
 	 */
 	public boolean canPugRoam() {
 		return !this.isInSittingPose()
+				&& !this.isOrderedToSit()
 				&& !this.isVoluntarySitting()
 				&& !this.isVoluntaryLying()
 				&& !this.isInLove()
 				&& this.getTarget() == null;
 	}
 
+	/**
+	 * Para reaccionar a un peligro (huir del creeper, ahuyentar monstruos)
+	 * basta con que no esté sentado por orden: si está tumbado o sentado por
+	 * su cuenta (horno, sploot, pidiendo...), se levanta.
+	 */
+	public boolean canPugReactToDanger() {
+		return !this.isInSittingPose()
+				&& !this.isOrderedToSit()
+				&& !this.isInLove()
+				&& this.getTarget() == null;
+	}
+
+	/** Está en un episodio de desobediencia (la orden de sentarse sigue en pie). */
+	private boolean pugDisobeying;
+
+	public void setPugDisobeying(boolean disobeying) {
+		this.pugDisobeying = disobeying;
+	}
+
+	/** Mientras desobedece no se teletransporta junto al dueño. */
+	@Override
+	public boolean shouldTryTeleportToOwner() {
+		return !this.pugDisobeying && super.shouldTryTeleportToOwner();
+	}
+
 	@Override
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
+		if (this.pugDisobeying) {
+			// Si se guarda a mitad de una desobediencia, la orden de sentarse
+			// se conserva (al recargar vuelve sentado).
+			output.putBoolean("Sitting", true);
+		}
 		output.putFloat("minepug_clinginess", this.clinginess);
 		output.putFloat("minepug_obedience", this.obedience);
 		output.putBoolean("minepug_black", this.isBlack());

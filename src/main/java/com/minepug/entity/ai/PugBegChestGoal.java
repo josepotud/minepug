@@ -8,6 +8,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
@@ -27,6 +31,9 @@ public class PugBegChestGoal extends Goal {
 	private static final int COOLDOWN_TICKS = 600;
 	private static final int MAX_EXTRA_COOLDOWN_TICKS = 600;
 	private static final int RESCAN_INTERVAL = 40;
+	private static final int APPROACH_TIMEOUT = 200;
+	/** Solo mira los cofres de vez en cuando (es un escaneo de bloques). */
+	private static final int SCAN_CHANCE = 20;
 
 	private final PugEntity pug;
 	private final ServerLevel level;
@@ -35,6 +42,7 @@ public class PugBegChestGoal extends Goal {
 	private int barkTicks;
 	private int cooldownTicks;
 	private int rescanTicks;
+	private int approachTicks;
 	private boolean finished;
 
 	public PugBegChestGoal(PugEntity pug) {
@@ -50,6 +58,9 @@ public class PugBegChestGoal extends Goal {
 			return false;
 		}
 		if (!this.pug.likesFetch() || !this.pug.canPugRoam()) {
+			return false;
+		}
+		if (this.pug.getRandom().nextInt(SCAN_CHANCE) != 0) {
 			return false;
 		}
 		// Si ya hay un juguete suelto cerca, juega con él en vez de pedir.
@@ -74,6 +85,7 @@ public class PugBegChestGoal extends Goal {
 		this.begTicks = BEG_TIME + this.pug.getRandom().nextInt(MAX_EXTRA_BEG_TIME);
 		this.barkTicks = 0;
 		this.rescanTicks = 0;
+		this.approachTicks = APPROACH_TIMEOUT;
 		this.pug.setIsInterested(true);
 	}
 
@@ -88,6 +100,11 @@ public class PugBegChestGoal extends Goal {
 		this.pug.getLookControl().setLookAt(center.x, center.y, center.z, 20.0F, this.pug.getMaxHeadXRot());
 
 		if (this.pug.distanceToSqr(center.x, center.y, center.z) > ARRIVE_DISTANCE * ARRIVE_DISTANCE) {
+			// Si no llega hasta el cofre, se rinde.
+			if (--this.approachTicks <= 0) {
+				this.finished = true;
+				return;
+			}
 			this.pug.getNavigation().moveTo(center.x, center.y, center.z, 1.0D);
 			return;
 		}
@@ -168,7 +185,16 @@ public class PugBegChestGoal extends Goal {
 		if (pos == null) {
 			return false;
 		}
-		if (this.level.getBlockEntity(pos) instanceof Container container) {
+		BlockEntity blockEntity = this.level.getBlockEntity(pos);
+		if (!(blockEntity instanceof ChestBlockEntity) && !(blockEntity instanceof BarrelBlockEntity)) {
+			return false;
+		}
+		// Los cofres de estructuras sin abrir aún no tienen su botín: leerlos
+		// lo generaría sin jugador, así que no se miran.
+		if (blockEntity instanceof RandomizableContainerBlockEntity lootChest && lootChest.getLootTable() != null) {
+			return false;
+		}
+		if (blockEntity instanceof Container container) {
 			for (int slot = 0; slot < container.getContainerSize(); slot++) {
 				if (this.pug.isFetchToy(container.getItem(slot))) {
 					return true;

@@ -12,6 +12,10 @@ The pug model (geometry of `PugModel`, ported to 26.3) and the texture
 - Repository: https://github.com/pugpoggg/MorePugMod-1.15.2
 - License: MIT
 
+They are used by the **classic** look (`/pugstyle classic`). The default
+banner-style look (`PugBannerModel` and the `pug_banner*.png` textures generated
+by `tools/gen_banner_textures.py`) is original to Minepug.
+
 MIT License
 
 Copyright (c) 2021 pugpoggg

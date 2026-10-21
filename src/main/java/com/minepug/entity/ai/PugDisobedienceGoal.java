@@ -1,6 +1,7 @@
 package com.minepug.entity.ai;
 
 import com.minepug.PugEntity;
+import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -11,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
  * faldero y puede llegar hasta su dueño, se va detrás de él; si no, se pone a
  * callejear un rato dentro de un radio que depende de su obediencia.
  * <p>
- * Este goal no reclama banderas de control: solo "suelta" la orden de sentarse
- * y deja que los demás goals hagan el resto durante un ratito.
+ * Mientras dura, la orden de sentarse sigue guardada: si el mundo se guarda o
+ * se descarga a mitad, el carlino vuelve sentado.
  */
 public class PugDisobedienceGoal extends Goal {
 	private static final int CHECK_INTERVAL = 200;
@@ -36,6 +37,10 @@ public class PugDisobedienceGoal extends Goal {
 	public PugDisobedienceGoal(PugEntity pug) {
 		this.pug = pug;
 		this.checkTicks = CHECK_INTERVAL + pug.getRandom().nextInt(CHECK_INTERVAL);
+		// Reclama el movimiento: así no se pelea con otros goals por la
+		// navegación, y "seguir al dueño" no lo teletransporta a tu lado
+		// mientras está desobedeciendo.
+		this.setFlags(EnumSet.of(Flag.MOVE));
 	}
 
 	@Override
@@ -65,6 +70,7 @@ public class PugDisobedienceGoal extends Goal {
 	@Override
 	public void start() {
 		this.disobeying = true;
+		this.pug.setPugDisobeying(true);
 		this.pug.setOrderedToSit(false);
 		this.pug.setInSittingPose(false);
 		this.episodeTicks = MIN_EPISODE + this.pug.getRandom().nextInt(MAX_EXTRA_EPISODE);
@@ -78,6 +84,13 @@ public class PugDisobedienceGoal extends Goal {
 	@Override
 	public void tick() {
 		this.episodeTicks--;
+
+		// El dueño le ha vuelto a mandar sentarse: obedece y se acaba.
+		if (this.pug.isOrderedToSit()) {
+			this.disobeying = false;
+			this.pug.setPugDisobeying(false);
+			return;
+		}
 
 		if (this.goToOwner) {
 			LivingEntity owner = this.pug.getOwner();
@@ -123,6 +136,7 @@ public class PugDisobedienceGoal extends Goal {
 			this.pug.setOrderedToSit(true);
 			this.disobeying = false;
 		}
+		this.pug.setPugDisobeying(false);
 		this.wanderTarget = null;
 		this.cooldownTicks = COOLDOWN_TICKS + this.pug.getRandom().nextInt(MAX_EXTRA_COOLDOWN_TICKS);
 	}

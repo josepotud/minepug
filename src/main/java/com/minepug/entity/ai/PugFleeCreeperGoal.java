@@ -35,7 +35,7 @@ public class PugFleeCreeperGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		if (!this.pug.canPugRoam()) {
+		if (!this.pug.canPugReactToDanger()) {
 			return false;
 		}
 		AABB area = this.pug.getBoundingBox().inflate(DETECT_RANGE);
@@ -55,7 +55,7 @@ public class PugFleeCreeperGoal extends Goal {
 	public boolean canContinueToUse() {
 		return this.creeper != null
 				&& this.creeper.isAlive()
-				&& this.pug.canPugRoam()
+				&& this.pug.canPugReactToDanger()
 				&& this.pug.distanceTo(this.creeper) < SAFE_DISTANCE;
 	}
 

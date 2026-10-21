@@ -93,7 +93,10 @@ public abstract class AnimalMixin {
 	 * que sube con las generaciones de los padres.
 	 */
 	private void minepug$maybeSpawnTwin(ServerLevel level, Wolf mother, Wolf father, int childGeneration) {
-		double twinChance = Math.min(0.10D + 0.05D * childGeneration, 0.35D);
+		// La probabilidad depende de la generación de los padres (la de la
+		// cría menos uno): padres de generación 0 → 10 %.
+		int parentsGeneration = Math.max(0, childGeneration - 1);
+		double twinChance = Math.min(0.10D + 0.05D * parentsGeneration, 0.35D);
 		if (level.getRandom().nextDouble() >= twinChance) {
 			return;
 		}
