@@ -52,7 +52,7 @@ def faces(u, v, w, h, d):
 
 class Painter:
     def __init__(self, palette, seed):
-        self.img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
+        self.img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         self.pal = palette
         self.rng = random.Random(seed)
 
@@ -78,57 +78,29 @@ class Painter:
 def paint(palette, seed):
     p = Painter(palette, seed)
 
-    # Pecho 7x8x5 en (0, 40): cara delantera plana, un panel crema.
-    c = faces(0, 40, 7, 8, 5)
-    p.fill(c["top"], "F")
-    p.fill(c["bottom"], "C")
-    for side in ("side1", "side2"):
-        x, y, w, h = c[side]
-        p.fill((x, y, w, h - 1), "F")
-        p.fill((x, y + h - 1, w, 1), "C")
-    p.pattern(c["front"], [
-        "FFFFFFF",
-        "FCCCCCF",
-        "FCCCCCF",
-        "FCCCCCF",
-        "FCCCCCF",
-        "FCCCCCF",
-        "FCCCCCF",
-        "FCCCCCF",
-    ], jitter=4)
-    p.fill(c["back"], "F")
-
-    # Lomo 6x6x7 en (26, 40): leonado con la raya oscura del lomo.
-    b = faces(26, 40, 6, 6, 7)
+    # Cuerpo 8x7x12 en (0, 0).
+    b = faces(0, 0, 8, 7, 12)
     p.fill(b["top"], "F")
     x, y, w, h = b["top"]
-    for yy in range(y, y + h):
-        p.px(x + 2, yy, "D")
+    for yy in range(y, y + h):  # raya del lomo, más oscura
         p.px(x + 3, yy, "D")
+        p.px(x + 4, yy, "D")
     p.fill(b["bottom"], "C")
     for side in ("side1", "side2"):
         x, y, w, h = b[side]
-        p.fill((x, y, w, h - 1), "F")
+        p.fill((x, y, w, h - 2), "F")
+        p.fill((x, y + h - 2, w, 1), "F", 12)
         p.fill((x, y + h - 1, w, 1), "C")
-    p.fill(b["front"], "F")
+    p.pattern(b["front"], [  # pecho crema
+        "FFFFFFFF",
+        "FFCCCCFF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FFCCCCFF",
+        "FFCCCCFF",
+    ])
     p.fill(b["back"], "F")
-
-    # Muslos 3x5x5 en (28, 19): leonados.
-    for name, rect in faces(28, 19, 3, 5, 5).items():
-        p.fill(rect, "C" if name == "bottom" else "F")
-
-    # Cuartos traseros (sentado): bloque trasero 6x7x5 en (64, 0) y losa
-    # del lomo 6x4x8.14 en (0, 0) (se pinta 6x4x9 para cubrir el pico),
-    # cuya cara de arriba es la pendiente de la espalda, con la raya oscura.
-    for name, rect in faces(64, 0, 6, 7, 5).items():
-        p.fill(rect, "C" if name == "bottom" else "F")
-    s = faces(0, 0, 6, 4, 9)
-    for name, rect in s.items():
-        p.fill(rect, "F")
-    x, y, w, h = s["top"]
-    for yy in range(y, y + h):
-        p.px(x + 2, yy, "D")
-        p.px(x + 3, yy, "D")
 
     # Cabeza 8x7x6 en (0, 19).
     hd = faces(0, 19, 8, 7, 6)
@@ -189,6 +161,33 @@ def paint(palette, seed):
         for name, rect in faces(u, v, w, h, d).items():
             p.fill(rect, "C" if name == "bottom" else "F")
         p.fill(faces(u, v, w, h, d)["top"], "D")
+
+    # Pecho plano de sentado 8x8.5x5 en (0, 40): panel crema delante.
+    c = faces(0, 40, 8, 9, 5)
+    p.fill(c["top"], "F")
+    p.fill(c["bottom"], "C")
+    for side in ("side1", "side2", "back"):
+        p.fill(c[side], "F")
+    p.pattern(c["front"], [
+        "FFFFFFFF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+        "FCCCCCCF",
+    ], jitter=4)
+
+    # Patas delanteras 3.5x5x3 en (28, 40) (se pinta 4 de ancho).
+    fl = faces(28, 40, 4, 5, 3)
+    p.fill(fl["top"], "F")
+    p.fill(fl["bottom"], "S")
+    for side in ("side1", "front", "side2", "back"):
+        x, y, w, h = fl[side]
+        p.fill((x, y, w, h - 1), "F")
+        p.fill((x, y + h - 1, w, 1), "C")
 
     return p.img
 
