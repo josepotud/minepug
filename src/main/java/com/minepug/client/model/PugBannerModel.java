@@ -28,12 +28,16 @@ import net.minecraft.util.Mth;
  * hacia -Z.
  */
 public class PugBannerModel extends EntityModel<WolfRenderState> {
+	/** Inclinación del lomo (y de las rampas de los cuartos traseros) al sentarse. */
+	private static final float SIT_SLOPE = -0.98F;
+
 	private final ModelPart head;
 	private final ModelPart chest;
 	private final ModelPart body;
 	private final ModelPart tail;
 	private final ModelPart rightThigh;
 	private final ModelPart leftThigh;
+	private final ModelPart haunches;
 	private final ModelPart rightHindLeg;
 	private final ModelPart leftHindLeg;
 	private final ModelPart rightFrontLeg;
@@ -47,6 +51,7 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		this.tail = this.body.getChild("tail");
 		this.rightThigh = root.getChild("right_thigh");
 		this.leftThigh = root.getChild("left_thigh");
+		this.haunches = root.getChild("haunches");
 		this.rightHindLeg = root.getChild("right_hind_leg");
 		this.leftHindLeg = root.getChild("left_hind_leg");
 		this.rightFrontLeg = root.getChild("right_front_leg");
@@ -87,20 +92,20 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 				PartPose.ZERO
 		);
 
-		// Pecho: bloque vertical 8x8x5 justo bajo la cabeza, con la cara de
+		// Pecho: bloque vertical 7x8x5 justo bajo la cabeza, con la cara de
 		// delante plana (el panel crema del banner). Pivote en su base.
 		root.addOrReplaceChild(
 				"chest",
-				CubeListBuilder.create().texOffs(0, 40).addBox(-4.0F, -8.0F, -2.5F, 8.0F, 8.0F, 5.0F),
+				CubeListBuilder.create().texOffs(0, 40).addBox(-3.5F, -8.0F, -2.5F, 7.0F, 8.0F, 5.0F),
 				PartPose.offset(0.0F, 19.0F, -3.5F)
 		);
 
-		// Lomo 8x6x7 detrás del pecho, algo más bajo que los hombros. El
-		// pivote está en su borde delantero superior: al sentarse gira hacia
-		// abajo hasta apoyar el trasero en el suelo.
+		// Lomo estrecho 6x6x7 detrás del pecho, algo más bajo que los
+		// hombros. El pivote está en su borde delantero superior: al sentarse
+		// gira hacia abajo formando la pendiente de la espalda.
 		PartDefinition body = root.addOrReplaceChild(
 				"body",
-				CubeListBuilder.create().texOffs(26, 40).addBox(-4.0F, 0.0F, 0.0F, 8.0F, 6.0F, 7.0F),
+				CubeListBuilder.create().texOffs(26, 40).addBox(-3.0F, 0.0F, 0.0F, 6.0F, 6.0F, 7.0F),
 				PartPose.offset(0.0F, 12.0F, -1.0F)
 		);
 		// Cola enroscada sobre el lomo: sube, se curva hacia delante y
@@ -117,16 +122,29 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		// Muslos anchos (3x5x5) a los lados, encima de las patas traseras:
 		// sobresalen un poco del lomo, como los cuartos traseros del banner.
 		CubeListBuilder thigh = CubeListBuilder.create().texOffs(28, 19).addBox(-1.5F, -2.5F, -2.5F, 3.0F, 5.0F, 5.0F);
-		root.addOrReplaceChild("right_thigh", thigh, PartPose.offset(-3.5F, 16.5F, 4.0F));
-		root.addOrReplaceChild("left_thigh", thigh, PartPose.offset(3.5F, 16.5F, 4.0F));
+		root.addOrReplaceChild("right_thigh", thigh, PartPose.offset(-3.0F, 16.5F, 4.0F));
+		root.addOrReplaceChild("left_thigh", thigh, PartPose.offset(3.0F, 16.5F, 4.0F));
+
+		// Cuartos traseros de cuando está sentado (solo se ven entonces): un
+		// bloque en el suelo y, a cada lado, una rampa que sigue la pendiente
+		// del lomo. De perfil forman el "pentágono" del banner: no se salen
+		// por detrás y asoman un poco por delante.
+		PartDefinition haunches = root.addOrReplaceChild(
+				"haunches",
+				CubeListBuilder.create().texOffs(0, 53).addBox(-4.5F, -6.0F, -2.0F, 9.0F, 6.0F, 5.0F),
+				PartPose.offset(0.0F, 24.0F, 0.0F)
+		);
+		CubeListBuilder slope = CubeListBuilder.create().texOffs(28, 53).addBox(-1.5F, 0.0F, -7.0F, 3.0F, 2.0F, 7.0F);
+		haunches.addOrReplaceChild("right_slope", slope, PartPose.offsetAndRotation(-3.0F, -6.0F, 3.0F, SIT_SLOPE, 0.0F, 0.0F));
+		haunches.addOrReplaceChild("left_slope", slope, PartPose.offsetAndRotation(3.0F, -6.0F, 3.0F, SIT_SLOPE, 0.0F, 0.0F));
 
 		// Patas cortas y gruesas (3x5x3): las delanteras bajo el pecho y las
 		// traseras bajo los muslos.
 		CubeListBuilder leg = CubeListBuilder.create().texOffs(0, 32).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F);
-		root.addOrReplaceChild("right_hind_leg", leg, PartPose.offset(-3.5F, 19.0F, 4.0F));
-		root.addOrReplaceChild("left_hind_leg", leg, PartPose.offset(3.5F, 19.0F, 4.0F));
-		root.addOrReplaceChild("right_front_leg", leg, PartPose.offset(-2.5F, 19.0F, -3.5F));
-		root.addOrReplaceChild("left_front_leg", leg, PartPose.offset(2.5F, 19.0F, -3.5F));
+		root.addOrReplaceChild("right_hind_leg", leg, PartPose.offset(-3.0F, 19.0F, 4.0F));
+		root.addOrReplaceChild("left_hind_leg", leg, PartPose.offset(3.0F, 19.0F, 4.0F));
+		root.addOrReplaceChild("right_front_leg", leg, PartPose.offset(-2.0F, 19.0F, -3.5F));
+		root.addOrReplaceChild("left_front_leg", leg, PartPose.offset(2.0F, 19.0F, -3.5F));
 
 		return LayerDefinition.create(mesh, 64, 64);
 	}
@@ -144,7 +162,14 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		// tailAngle baja de 0.55·π a medida que pierde vida).
 		this.tail.xRot = -Math.max(0.0F, 0.55F * (float) Math.PI - state.tailAngle) * 0.8F;
 
-		if (state instanceof PugRenderState pugState && pugState.lying) {
+		boolean lying = state instanceof PugRenderState pugState && pugState.lying;
+		boolean sitting = state.isSitting && !lying;
+		// Sentado se ven los cuartos traseros; si no, los muslos.
+		this.haunches.visible = sitting;
+		this.rightThigh.visible = !sitting;
+		this.leftThigh.visible = !sitting;
+
+		if (lying) {
 			this.setSplootPose();
 		} else if (state.isSitting) {
 			this.setSittingPose();
@@ -160,6 +185,7 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		this.chest.zRot = roll;
 		this.body.zRot = roll;
 		this.rightThigh.zRot = roll;
+		this.haunches.zRot = roll;
 		this.leftThigh.zRot = roll;
 
 		// Cabeza: sigue la mirada e inclina la cabeza por curiosidad.
@@ -170,32 +196,27 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 
 	/**
 	 * Sentado como en el banner: el pecho sigue erguido con las patas de
-	 * delante rectas, el lomo baja en pendiente hasta el suelo, los muslos
-	 * se apoyan a los lados y las patas de atrás quedan dobladas hacia delante.
+	 * delante rectas, el lomo baja en pendiente hasta los cuartos traseros
+	 * y las patas de atrás quedan dobladas hacia delante.
 	 */
 	private void setSittingPose() {
-		// El lomo gira ~49° desde los hombros y baja hasta que el trasero
-		// toca el suelo.
-		this.body.xRot = -0.86F;
-		this.body.y += 2.8F;
+		// El lomo baja en pendiente desde los hombros hasta la parte de
+		// arriba de los cuartos traseros (que dibujan el pentágono).
+		this.body.xRot = SIT_SLOPE;
 		// La cola (hija del lomo) se endereza para seguir apuntando arriba.
-		this.tail.xRot += 0.86F;
+		this.tail.xRot -= SIT_SLOPE;
 
-		// Los muslos bajan al suelo, un poco más adelante.
-		this.rightThigh.y += 5.0F;
-		this.rightThigh.z -= 1.5F;
-		this.leftThigh.y += 5.0F;
-		this.leftThigh.z -= 1.5F;
-
-		// Patas traseras dobladas hacia delante, apoyadas en el suelo.
+		// Patas traseras dobladas hacia delante, apoyadas en el suelo: las
+		// patitas asoman por delante de los cuartos traseros.
 		this.rightHindLeg.xRot = (float) (-Math.PI / 2.0);
+		this.rightHindLeg.x -= 0.5F;
 		this.rightHindLeg.y += 3.5F;
-		this.rightHindLeg.z -= 1.5F;
+		this.rightHindLeg.z -= 2.0F;
 		this.leftHindLeg.xRot = (float) (-Math.PI / 2.0);
+		this.leftHindLeg.x += 0.5F;
 		this.leftHindLeg.y += 3.5F;
-		this.leftHindLeg.z -= 1.5F;
+		this.leftHindLeg.z -= 2.0F;
 	}
-
 	/**
 	 * Sploot: panza en el suelo (el pecho plano también), patas de delante
 	 * estiradas hacia delante con la cabeza apoyada encima y las de atrás

@@ -78,8 +78,8 @@ class Painter:
 def paint(palette, seed):
     p = Painter(palette, seed)
 
-    # Pecho 8x8x5 en (0, 40): cara delantera plana, un panel crema.
-    c = faces(0, 40, 8, 8, 5)
+    # Pecho 7x8x5 en (0, 40): cara delantera plana, un panel crema.
+    c = faces(0, 40, 7, 8, 5)
     p.fill(c["top"], "F")
     p.fill(c["bottom"], "C")
     for side in ("side1", "side2"):
@@ -87,24 +87,24 @@ def paint(palette, seed):
         p.fill((x, y, w, h - 1), "F")
         p.fill((x, y + h - 1, w, 1), "C")
     p.pattern(c["front"], [
-        "FFFFFFFF",
-        "FCCCCCCF",
-        "FCCCCCCF",
-        "FCCCCCCF",
-        "FCCCCCCF",
-        "FCCCCCCF",
-        "FCCCCCCF",
-        "FCCCCCCF",
+        "FFFFFFF",
+        "FCCCCCF",
+        "FCCCCCF",
+        "FCCCCCF",
+        "FCCCCCF",
+        "FCCCCCF",
+        "FCCCCCF",
+        "FCCCCCF",
     ], jitter=4)
     p.fill(c["back"], "F")
 
-    # Lomo 8x6x7 en (26, 40): leonado con la raya oscura del lomo.
-    b = faces(26, 40, 8, 6, 7)
+    # Lomo 6x6x7 en (26, 40): leonado con la raya oscura del lomo.
+    b = faces(26, 40, 6, 6, 7)
     p.fill(b["top"], "F")
     x, y, w, h = b["top"]
     for yy in range(y, y + h):
+        p.px(x + 2, yy, "D")
         p.px(x + 3, yy, "D")
-        p.px(x + 4, yy, "D")
     p.fill(b["bottom"], "C")
     for side in ("side1", "side2"):
         x, y, w, h = b[side]
@@ -115,6 +115,13 @@ def paint(palette, seed):
 
     # Muslos 3x5x5 en (28, 19): leonados.
     for name, rect in faces(28, 19, 3, 5, 5).items():
+        p.fill(rect, "C" if name == "bottom" else "F")
+
+    # Cuartos traseros (sentado): bloque 9x6x5 en (0, 53) y rampas
+    # 3x2x7 en (28, 53), leonados.
+    for name, rect in faces(0, 53, 9, 6, 5).items():
+        p.fill(rect, "C" if name == "bottom" else "F")
+    for name, rect in faces(28, 53, 3, 2, 7).items():
         p.fill(rect, "C" if name == "bottom" else "F")
 
     # Cabeza 8x7x6 en (0, 19).
