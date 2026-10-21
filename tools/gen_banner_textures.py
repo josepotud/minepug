@@ -117,16 +117,17 @@ def paint(palette, seed):
     for name, rect in faces(28, 19, 3, 5, 5).items():
         p.fill(rect, "C" if name == "bottom" else "F")
 
-    # Cuartos traseros (sentado): base 8x7x8 en (64, 0) y losa del lomo
-    # 7x5x11 en (0, 0), cuya cara de arriba es la pendiente de la espalda
-    # (con la raya oscura del lomo).
-    for name, rect in faces(64, 0, 8, 7, 8).items():
+    # Cuartos traseros (sentado): bloque trasero 6x7x5 en (64, 0) y losa
+    # del lomo 6x4x8.14 en (0, 0) (se pinta 6x4x9 para cubrir el pico),
+    # cuya cara de arriba es la pendiente de la espalda, con la raya oscura.
+    for name, rect in faces(64, 0, 6, 7, 5).items():
         p.fill(rect, "C" if name == "bottom" else "F")
-    s = faces(0, 0, 7, 5, 11)
+    s = faces(0, 0, 6, 4, 9)
     for name, rect in s.items():
-        p.fill(rect, "C" if name == "bottom" else "F")
+        p.fill(rect, "F")
     x, y, w, h = s["top"]
     for yy in range(y, y + h):
+        p.px(x + 2, yy, "D")
         p.px(x + 3, yy, "D")
 
     # Cabeza 8x7x6 en (0, 19).

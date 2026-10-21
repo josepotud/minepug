@@ -4,6 +4,7 @@ import com.minepug.client.render.PugRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -29,10 +30,13 @@ import net.minecraft.util.Mth;
  */
 public class PugBannerModel extends EntityModel<WolfRenderState> {
 	/**
-	 * Inclinación de la losa del lomo al sentarse (~45°): sube desde la
-	 * parte de atrás de los cuartos traseros hasta detrás de la cabeza.
+	 * Pendiente del lomo al sentarse, medida contando cuadraditos en el
+	 * banner: la cara superior de la losa va desde el borde superior trasero
+	 * del pecho (z=-1, y=11.5) hasta el borde trasero del cuerpo (z=5, y=17),
+	 * es decir, 5.5 de caída en 6 de recorrido (~42.5°) y 8.14 de largo.
 	 */
-	private static final float SIT_SLOPE = -0.78F;
+	private static final float SIT_SLOPE = -0.7419F;
+	private static final float SIT_SLAB_LENGTH = 8.14F;
 
 	private final ModelPart head;
 	private final ModelPart chest;
@@ -127,21 +131,26 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		root.addOrReplaceChild("right_thigh", thigh, PartPose.offset(-3.0F, 16.5F, 4.0F));
 		root.addOrReplaceChild("left_thigh", thigh, PartPose.offset(3.0F, 16.5F, 4.0F));
 
-		// Cuartos traseros de cuando está sentado (solo se ven entonces). De
-		// perfil forman el pentágono del banner:
-		//  - una base 8x7x8 apoyada en el suelo: detrás es vertical y por
-		//    delante asoma un poco a los lados del pecho;
-		//  - una losa 7x5x11 del ancho del pecho, inclinada, cuya cara de
-		//    arriba sube desde lo alto de la base hasta detrás de la cabeza.
+		// Cuartos traseros de cuando está sentado (solo se ven entonces),
+		// copiados del banner. De perfil forman un pentágono: pecho vertical
+		// delante, pendiente del lomo, trasero vertical y suelo.
+		//  - Bloque trasero 6x7x5 apoyado en el suelo (z 0..5, y 17..24).
+		//    Va 0.1 más ancho por cada lado que la losa para que sus caras
+		//    laterales no compartan plano con ella (parpadeo).
+		//  - Losa 6x4x8.14 anclada en el borde superior trasero del pecho e
+		//    inclinada hacia abajo; su extremo trasero queda enterrado en el
+		//    bloque, así que nada asoma por detrás. Por delante, su cara de
+		//    abajo asoma en diagonal entre el pecho y el bloque.
 		PartDefinition haunches = root.addOrReplaceChild(
 				"haunches",
-				CubeListBuilder.create().texOffs(64, 0).addBox(-4.0F, -7.0F, -3.0F, 8.0F, 7.0F, 8.0F),
+				CubeListBuilder.create().texOffs(64, 0)
+						.addBox(-3.0F, -7.0F, 0.0F, 6.0F, 7.0F, 5.0F, new CubeDeformation(0.1F, 0.0F, 0.0F)),
 				PartPose.offset(0.0F, 24.0F, 0.0F)
 		);
 		haunches.addOrReplaceChild(
 				"back_slope",
-				CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, 0.0F, -11.0F, 7.0F, 5.0F, 11.0F),
-				PartPose.offsetAndRotation(0.0F, -7.0F, 5.0F, SIT_SLOPE, 0.0F, 0.0F)
+				CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, 0.0F, 0.0F, 6.0F, 4.0F, SIT_SLAB_LENGTH),
+				PartPose.offsetAndRotation(0.0F, 11.5F - 24.0F, -1.0F, SIT_SLOPE, 0.0F, 0.0F)
 		);
 
 		// Patas cortas y gruesas (3x5x3): las delanteras bajo el pecho y las
@@ -208,21 +217,22 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 	 * sustituyen al lomo) y las patas de atrás asoman dobladas por delante.
 	 */
 	private void setSittingPose() {
-		// La cola se apoya arriba del todo de la pendiente, junto al borde
-		// de atrás.
-		this.tail.y += 3.3F;
-		this.tail.z -= 1.0F;
+		// La cola se apoya sobre la pendiente, en la esquina trasera (sin
+		// asomar por detrás del bloque).
+		this.tail.y += 3.8F;
+		this.tail.z -= 1.6F;
 
 		// Patas traseras dobladas hacia delante, apoyadas en el suelo: las
-		// patitas asoman por delante de los cuartos traseros.
+		// patitas asoman por delante del bloque trasero, pegadas a las de
+		// delante.
 		this.rightHindLeg.xRot = (float) (-Math.PI / 2.0);
 		this.rightHindLeg.x -= 0.5F;
 		this.rightHindLeg.y += 3.5F;
-		this.rightHindLeg.z -= 3.0F;
+		this.rightHindLeg.z -= 2.0F;
 		this.leftHindLeg.xRot = (float) (-Math.PI / 2.0);
 		this.leftHindLeg.x += 0.5F;
 		this.leftHindLeg.y += 3.5F;
-		this.leftHindLeg.z -= 3.0F;
+		this.leftHindLeg.z -= 2.0F;
 	}
 
 	/**
