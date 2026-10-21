@@ -109,15 +109,15 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 				PartPose.offset(0.0F, -3.5F, 5.0F)
 		);
 
-		// Patas cortas y gruesas (3x5x3). Las delanteras son algo más anchas
-		// (3.5), más largas (7, empiezan dentro del cuerpo y llegan hasta el
+		// Patas cortas y gruesas (3x5x3). Las delanteras son un pelín más
+		// anchas (3.25), más largas (7, empiezan dentro del cuerpo y llegan hasta el
 		// pecho de sentado) y van más separadas, a ras de los lados del cuerpo.
 		CubeListBuilder leg = CubeListBuilder.create().texOffs(0, 32).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 5.0F, 3.0F);
-		CubeListBuilder frontLeg = CubeListBuilder.create().texOffs(28, 40).addBox(-1.75F, 0.0F, -1.5F, 3.5F, 7.0F, 3.0F);
+		CubeListBuilder frontLeg = CubeListBuilder.create().texOffs(28, 40).addBox(-1.625F, 0.0F, -1.5F, 3.25F, 7.0F, 3.0F);
 		root.addOrReplaceChild("right_hind_leg", leg, PartPose.offset(-2.0F, 19.0F, 4.5F));
 		root.addOrReplaceChild("left_hind_leg", leg, PartPose.offset(2.0F, 19.0F, 4.5F));
-		root.addOrReplaceChild("right_front_leg", frontLeg, PartPose.offset(-2.2F, 17.0F, -4.0F));
-		root.addOrReplaceChild("left_front_leg", frontLeg, PartPose.offset(2.2F, 17.0F, -4.0F));
+		root.addOrReplaceChild("right_front_leg", frontLeg, PartPose.offset(-2.325F, 17.0F, -4.0F));
+		root.addOrReplaceChild("left_front_leg", frontLeg, PartPose.offset(2.325F, 17.0F, -4.0F));
 
 		return LayerDefinition.create(mesh, 64, 64);
 	}
