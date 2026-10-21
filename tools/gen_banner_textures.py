@@ -52,7 +52,7 @@ def faces(u, v, w, h, d):
 
 class Painter:
     def __init__(self, palette, seed):
-        self.img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        self.img = Image.new("RGBA", (128, 64), (0, 0, 0, 0))
         self.pal = palette
         self.rng = random.Random(seed)
 
@@ -117,12 +117,17 @@ def paint(palette, seed):
     for name, rect in faces(28, 19, 3, 5, 5).items():
         p.fill(rect, "C" if name == "bottom" else "F")
 
-    # Cuartos traseros (sentado): bloque 9x6x5 en (0, 53) y rampas
-    # 3x2x7 en (28, 53), leonados.
-    for name, rect in faces(0, 53, 9, 6, 5).items():
+    # Cuartos traseros (sentado): base 8x7x8 en (64, 0) y losa del lomo
+    # 7x5x11 en (0, 0), cuya cara de arriba es la pendiente de la espalda
+    # (con la raya oscura del lomo).
+    for name, rect in faces(64, 0, 8, 7, 8).items():
         p.fill(rect, "C" if name == "bottom" else "F")
-    for name, rect in faces(28, 53, 3, 2, 7).items():
+    s = faces(0, 0, 7, 5, 11)
+    for name, rect in s.items():
         p.fill(rect, "C" if name == "bottom" else "F")
+    x, y, w, h = s["top"]
+    for yy in range(y, y + h):
+        p.px(x + 3, yy, "D")
 
     # Cabeza 8x7x6 en (0, 19).
     hd = faces(0, 19, 8, 7, 6)

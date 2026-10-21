@@ -52,7 +52,7 @@ Use **`/minepug info`** to reveal the traits of the pug nearest to you (includin
 
 Pugs have two looks. This setting is per player and only changes how they look on your own computer:
 
-- **Banner** (default): a new model drawn to match the promo banner. It has a big square head, a black snout that sticks out with the tongue showing, black folded ears, a flat upright chest (cream panel), a narrow back that slopes down when it sits, haunches that form a pentagon from the side when it sits, short thick legs and a tail curled over the back. Black pugs have a black version.
+- **Banner** (default): a new model drawn to match the promo banner. It has a big square head, a black snout that sticks out with the tongue showing, black folded ears, a flat upright chest (cream panel), a narrow back that slopes down when it sits, and when it sits a pentagon-shaped flank (a back sloping from behind the head down to vertical haunches), short thick legs and a tail curled over the back. Black pugs have a black version.
 - **Classic**: the original model and textures (MorePugMod), untouched.
 
 Switch with the client command **`/pugstyle banner`** or **`/pugstyle classic`** (plain `/pugstyle` tells you which one is on). Your choice is saved in `config/minepug-client.properties`.
