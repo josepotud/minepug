@@ -6,6 +6,12 @@ Uso:  python tools/gen_banner_textures.py
 
 La disposición UV coincide con los texOffs de PugBannerModel. Para retocar
 colores, cambia las paletas FAWN / BLACK y vuelve a ejecutar el script.
+
+La cara (ojos grandes con brillo que doblan la esquina de la cabeza, máscara
+y morro con brillos) está adaptada de la textura clásica pug.png de MorePugMod
+(MIT): usa sus mismos colores y su mismo dibujo, fila a fila, pero ensanchado
+de 7 a 8 píxeles (duplicando la columna central), con los ojos una fila más
+abajo, una fila de la máscara menos y el morro reducido de 5 a 4 de ancho.
 """
 import random
 from pathlib import Path
@@ -18,13 +24,21 @@ FAWN = {
     "F": (222, 184, 128),  # leonado
     "D": (188, 148, 98),   # leonado oscuro (arrugas, raya del lomo)
     "C": (240, 216, 172),  # crema (pecho, panza, patas)
-    "K": (36, 31, 31),     # negro de la máscara y orejas
-    "G": (66, 56, 52),     # gris oscuro (bordes de la máscara)
+    "K": (28, 31, 36),     # negro de las orejas (el de la máscara clásica)
+    "G": (38, 42, 51),     # gris oscuro (parte de arriba de las orejas)
     "N": (18, 16, 16),     # trufa
     "W": (244, 242, 236),  # brillo de los ojos
     "P": (226, 110, 122),  # lengua
     "Q": (190, 80, 96),    # lengua oscura
     "S": (130, 104, 76),   # almohadillas
+    # Cara copiada de la textura clásica (pug.png), sin ruido:
+    "1": (18, 19, 24),     # máscara, lo más oscuro
+    "2": (28, 31, 36),     # máscara
+    "3": (38, 42, 51),     # brillo suave del morro
+    "4": (54, 59, 71),     # brillo de los lados del morro
+    "5": (63, 69, 83),     # brillo de la trufa
+    "E": (0, 0, 0),        # pupila
+    "L": (229, 229, 229),  # brillo del ojo
 }
 BLACK = dict(FAWN)
 BLACK.update({
@@ -36,6 +50,8 @@ BLACK.update({
     "N": (14, 13, 14),
     "S": (30, 29, 31),
 })
+# Colores que se pintan tal cual, sin ruido (los de la cara clásica).
+EXACT = "WNEL12345"
 
 
 def faces(u, v, w, h, d):
@@ -72,14 +88,14 @@ class Painter:
         assert len(rows) == h and all(len(r) == w for r in rows), (rect, rows)
         for dy, row in enumerate(rows):
             for dx, key in enumerate(row):
-                self.px(x0 + dx, y0 + dy, key, 0 if key in "WN" else jitter)
+                self.px(x0 + dx, y0 + dy, key, 0 if key in EXACT else jitter)
 
 
 def paint(palette, seed):
     p = Painter(palette, seed)
 
-    # Cuerpo 8x7x12 en (0, 0).
-    b = faces(0, 0, 8, 7, 12)
+    # Cuerpo 8x7x11 en (0, 0).
+    b = faces(0, 0, 8, 7, 11)
     p.fill(b["top"], "F")
     x, y, w, h = b["top"]
     for yy in range(y, y + h):  # raya del lomo, más oscura
@@ -115,29 +131,43 @@ def paint(palette, seed):
     p.fill(hd["bottom"], "C")
     for side in ("side1", "side2"):
         p.fill(hd[side], "F")
+    # Los ojos doblan la esquina: una columna de ojo en cada lado, pegada a
+    # la cara (la última de side1 y la primera de side2), como en el clásico.
+    x, y, w, h = hd["side1"]
+    p.pattern((x + w - 1, y + 2, 1, 2), ["1", "2"])
+    x, y, w, h = hd["side2"]
+    p.pattern((x, y + 2, 1, 2), ["1", "2"])
+    # Cara del clásico (7 de ancho) con la columna central duplicada:
+    # ojos grandes de 2x2 en las esquinas con el brillo por fuera, la
+    # arruga entre los ojos y la máscara oscura debajo. Los ojos van una
+    # fila más abajo que en el clásico (a la altura de la parte de arriba
+    # del hocico) para que no se junten con las orejas dobladas.
     p.pattern(hd["front"], [
+        "FFFFFFFF",
         "FFDFFDFF",
-        "FFDDDDFF",
-        "FWKGGKWF",
-        "FKKGGKKF",
-        "FGKKKKGF",
-        "FGKKKKGF",
-        "FFKKKKFF",
+        "11DFFD11",
+        "LE2DD2EL",
+        "21122112",
+        "D121121D",
+        "D111111D",
     ])
     p.fill(hd["back"], "F")
 
-    # Hocico negro 4x3x2 en (40, 0).
+    # Hocico negro 4x3x2 en (40, 0), con los brillos del morro clásico.
     m = faces(40, 0, 4, 3, 2)
-    p.fill(m["top"], "K")
-    p.fill(m["bottom"], "K")
-    p.fill(m["side1"], "K")
-    p.fill(m["side2"], "K")
-    p.pattern(m["front"], [
-        "KNNK",
-        "KKKK",
-        "GKKG",
+    p.pattern(m["top"], [
+        "1221",
+        "2332",
     ])
-    p.fill(m["back"], "K")
+    p.fill(m["bottom"], "1")
+    p.pattern(m["side1"], ["22", "12", "11"])
+    p.pattern(m["side2"], ["22", "21", "11"])
+    p.pattern(m["front"], [
+        "2552",
+        "4334",
+        "1221",
+    ])
+    p.fill(m["back"], "1")
 
     # Lengua 2x1x1 en (40, 6).
     for name, rect in faces(40, 6, 2, 1, 1).items():
@@ -147,10 +177,13 @@ def paint(palette, seed):
     for name, rect in faces(40, 9, 2, 3, 3).items():
         p.fill(rect, "G" if name == "top" else "K")
 
-    # Patas 3x5x3 en (0, 32): leonadas con las patitas crema.
-    lg = faces(0, 32, 3, 5, 3)
+    # Patas traseras 3x4x3 en (0, 32): leonadas con las patitas crema.
+    lg = faces(0, 32, 3, 4, 3)
     p.fill(lg["top"], "F")
-    p.fill(lg["bottom"], "S")
+    # Planta crema con almohadillas: se ve de frente al sentarse con las
+    # patas estiradas (dos deditos arriba y la almohadilla abajo; la última
+    # fila es la de arriba).
+    p.pattern(lg["bottom"], ["CSC", "CCC", "SCS"])
     for side in ("side1", "front", "side2", "back"):
         x, y, w, h = lg[side]
         p.fill((x, y, w, h - 1), "F")
@@ -178,14 +211,51 @@ def paint(palette, seed):
         "FCCCCCCF",
     ], jitter=4)
 
-    # Patas delanteras 3.5x7x3 en (28, 40) (se pinta 4 de ancho).
-    fl = faces(28, 40, 4, 7, 3)
+    # Patas delanteras 3.25x6x3 en (28, 40) (se pinta 4 de ancho).
+    fl = faces(28, 40, 4, 6, 3)
     p.fill(fl["top"], "F")
     p.fill(fl["bottom"], "S")
     for side in ("side1", "front", "side2", "back"):
         x, y, w, h = fl[side]
         p.fill((x, y, w, h - 1), "F")
         p.fill((x, y + h - 1, w, 1), "C")
+
+    # Culo plano de sentado 9x5x8 en (28, 18): los muslos leonados a los
+    # lados, la grupa arriba y crema por delante (entre las patas).
+    hc = faces(28, 18, 9, 5, 8)
+    p.fill(hc["top"], "F")
+    p.fill(hc["bottom"], "C")
+    for side in ("side1", "side2", "back"):
+        x, y, w, h = hc[side]
+        p.fill((x, y, w, h - 1), "F")
+        p.fill((x, y + h - 1, w, 1), "F", 12)
+    p.pattern(hc["front"], [
+        "FFFFFFFFF",
+        "FFCCCCCFF",
+        "FCCCCCCCF",
+        "FCCCCCCCF",
+        "FCCCCCCCF",
+    ])
+
+    # Cuello ancho e inclinado 8x5x7 en (0, 52) (se dibuja 7.6 de ancho):
+    # leonado, con un pliegue en la nuca justo detrás de la cabeza (las
+    # filas y columnas del lado de la cara quedan dentro de la cabeza), y
+    # crema por debajo.
+    nk = faces(0, 52, 8, 5, 7)
+    p.pattern(nk["top"], [
+        "FFFFFFFF",
+        "FFFFFFFF",
+        "FFFFFFFF",
+        "FFFFFFFF",
+        "FDDDDDDF",
+        "FFFFFFFF",
+        "FFFFFFFF",
+    ])
+    p.fill(nk["bottom"], "C")
+    p.pattern(nk["side1"], ["FFFFDFF", "FFFFDFF", "FFFFFFF", "FFFFFFF", "FFFFFFF"])
+    p.pattern(nk["side2"], ["FFDFFFF", "FFDFFFF", "FFFFFFF", "FFFFFFF", "FFFFFFF"])
+    p.fill(nk["front"], "C")
+    p.fill(nk["back"], "F")
 
     return p.img
 

@@ -424,6 +424,24 @@ public class PugEntity extends Wolf {
 		this.entityData.set(DATA_VOLUNTARY_LYING, voluntaryLying);
 	}
 
+	/** Patas traseras al sentarse: 0 = las dos rectas, 1 = la derecha abierta, 2 = la izquierda. */
+	private int pugSitLegs;
+	private boolean pugSatLastFrame;
+
+	/**
+	 * Cómo pone las patas traseras sentado (solo aspecto: lo usa el renderer
+	 * del cliente en cada frame). Cada vez que se sienta lo sortea otra vez:
+	 * la mitad de las veces las estira rectas y si no abre una hacia un lado.
+	 */
+	public int pugSitLegs(boolean sitting) {
+		if (sitting && !this.pugSatLastFrame) {
+			int roll = this.random.nextInt(4);
+			this.pugSitLegs = roll < 2 ? 0 : roll - 1;
+		}
+		this.pugSatLastFrame = sitting;
+		return this.pugSitLegs;
+	}
+
 	// ------------------------------------------------------------------
 	// Memoria de mobs y de dueño
 	// ------------------------------------------------------------------
