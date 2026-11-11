@@ -135,7 +135,7 @@ The pug model is a dedicated **pug-shaped model** (big head, chunky body, curled
 
 ## Promotional material
 
-The `promo/` folder contains a banner (21:9) and a promotional image (16:9). The pug in both, and in the mod icon (`assets/minepug/icon.png`), is a render of the banner model with its textures, composited into the scenes.
+The `promo/` folder contains a banner (21:9) and a promotional image (16:9). The pug in both, and in the mod icon (`assets/minepug/icon.png`), is a render of the banner model with its textures, composited into the scenes. In the banner, the background left behind by the previous pug was filled in with Gemini before compositing.
 
 ## License
 
