@@ -14,7 +14,10 @@ The pug model (geometry of `PugModel`, ported to 26.3) and the texture
 
 They are used by the **classic** look (`/pugstyle classic`). The default
 banner-style look (`PugBannerModel` and the `pug_banner*.png` textures generated
-by `tools/gen_banner_textures.py`) is original to Minepug.
+by `tools/gen_banner_textures.py`) is original to Minepug, except for the face:
+the eyes, mask and snout highlights painted on it are adapted from MorePugMod's
+`pug.png`. They use the same colours and the same pixel drawing, rearranged to
+fit the wider head (same MIT license below).
 
 MIT License
 
