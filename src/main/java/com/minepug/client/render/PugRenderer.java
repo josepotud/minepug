@@ -49,7 +49,9 @@ public class PugRenderer extends MobRenderer<PugEntity, PugRenderState, EntityMo
 		state.isAngry = entity.isAngry();
 		state.isSitting = entity.isInSittingPose() || entity.isVoluntarySitting();
 		state.lying = entity.isVoluntaryLying();
-		state.sitLegs = entity.pugSitLegs(state.isSitting && !state.lying);
+		entity.pugRollSitPose(state.isSitting && !state.lying);
+		state.sitLegs = entity.pugSitLegs();
+		state.sitTall = entity.pugSitsTall();
 		state.black = entity.isBlack();
 		state.tailAngle = entity.getTailAngle();
 		state.headRollAngle = entity.getHeadRollAngle(partialTicks);

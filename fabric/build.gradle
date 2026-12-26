@@ -1,0 +1,20 @@
+apply plugin: 'net.fabricmc.fabric-loom'
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+// Lo poco que cambia de una version de Minecraft a otra.
+sourceSets.main.java.srcDir "src/${minecraft_version}/java"
+
+// Pruebas con el juego abierto: gradlew :fabric:runClientGameTest
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'minepug-test'
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}

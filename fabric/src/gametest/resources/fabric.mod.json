@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "minepug-test",
+	"version": "1.0.0",
+	"name": "Minepug: pruebas",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.minepug.test.PugTest"
+		]
+	},
+	"depends": {
+		"minepug": "*"
+	}
+}

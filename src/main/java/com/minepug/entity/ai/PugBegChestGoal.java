@@ -4,7 +4,6 @@ import com.minepug.PugEntity;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -116,7 +115,7 @@ public class PugBegChestGoal extends Goal {
 		this.barkTicks--;
 		if (this.barkTicks <= 0) {
 			this.barkTicks = BARK_COOLDOWN;
-			this.pug.pugPlaySound(Identifier.withDefaultNamespace("entity.wolf.growl"), 0.9F, 1.6F);
+			this.pug.pugBark();
 		}
 
 		this.rescanTicks--;

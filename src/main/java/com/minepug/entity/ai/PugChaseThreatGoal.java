@@ -4,8 +4,6 @@ import com.minepug.PugEntity;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -26,7 +24,6 @@ import net.minecraft.world.phys.AABB;
  * carlino está sentado).
  */
 public class PugChaseThreatGoal extends Goal {
-	private static final Identifier WOLF_GROWL = Identifier.withDefaultNamespace("entity.wolf.growl");
 	private static final double DETECT_RANGE = 12.0D;
 	private static final double ABANDON_RANGE = 20.0D;
 	private static final double KEEP_DISTANCE = 3.5D;
@@ -128,9 +125,7 @@ public class PugChaseThreatGoal extends Goal {
 			return;
 		}
 		this.pug.markPugBarked();
-		this.pug.level().registryAccess().lookupOrThrow(Registries.SOUND_EVENT)
-				.get(WOLF_GROWL)
-				.ifPresent(holder -> this.pug.playSound(holder.value(), 1.0F, 1.35F));
+		this.pug.pugBark();
 	}
 
 	/**

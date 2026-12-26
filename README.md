@@ -1,8 +1,20 @@
 # Minepug 🐶
 
-A **Fabric** mod for **Minecraft Java Edition 26.3 (Wilderness Bound)**. Some wolves secretly carry the **pug gene**: find two of them, breed them and, with a bit of luck, the puppy will be a **pug (carlino)**.
+A mod for **Minecraft Java Edition 26.4.1 and 26.3**, on **Fabric, Forge and NeoForge**. Some wolves secretly carry the **pug gene**: find two of them, breed them and, with a bit of luck, the puppy will be a **pug (carlino)**.
 
-> **Important:** Minepug is a third-party, unofficial mod. It is built **for** Minecraft Java Edition 26.3 *Wilderness Bound*, but it is **not** part of Minecraft, not part of the *Wilderness Bound* drop, and not a Mojang Studios product. It is not affiliated with or endorsed by Mojang or Microsoft.
+> **Important:** Minepug is a third-party, unofficial mod. It is built **for** Minecraft Java Edition, but it is **not** part of Minecraft, not part of any Minecraft drop, and not a Mojang Studios product. It is not affiliated with or endorsed by Mojang or Microsoft.
+
+## Which file do I need?
+
+Pick the jar for your mod loader and your Minecraft version, and put it in the `mods` folder. The server and everyone who joins it need the same Minecraft version and the mod.
+
+| Loader | Minecraft 26.4.1 | Minecraft 26.3 | Also needs |
+|---|---|---|---|
+| Fabric | `minepug-fabric-26.4.1-1.1.0.jar` | `minepug-fabric-26.3-1.1.0.jar` | Fabric API |
+| Forge | `minepug-forge-26.4.1-1.1.0.jar` | `minepug-forge-26.3-1.1.0.jar` | — |
+| NeoForge | `minepug-neoforge-26.4.1-1.1.0.jar` | `minepug-neoforge-26.3-1.1.0.jar` | — |
+
+NeoForge for 26.4.1 was still a beta when this version was built (26.4.1.7-beta).
 
 ## How it works
 
@@ -33,7 +45,7 @@ Pugs work like vanilla's brown pandas: the pug look is a **recessive gene**. Eve
 The pug has its own personality on top of the vanilla wolf AI:
 
 - **Less damage** than wolves and **cannot wear wolf armor**.
-- **Alert bark**: when a hostile mob comes close (12 blocks), the pug barks with a sharper pitch than a wolf's growl — even while sitting or away from the player's spawn. If it can reach the mob, it chases it down (without biting) to scare it off; creepers make it run to hide with its owner instead, and ghasts and wardens are only watched from a distance.
+- **Alert bark**: when a hostile mob comes close (12 blocks), the pug barks (like all its voice, softer and higher-pitched than a wolf's) — even while sitting or away from the player's spawn. If it can reach the mob, it chases it down (without biting) to scare it off; creepers make it run to hide with its owner instead, and ghasts and wardens are only watched from a distance.
 - **Sniffing**: when items are dropped nearby it walks over and sniffs them, head down. If the item is food (meat, fish, anything edible except golden apples) it eats **one** of them after a short pause. If it can't reach the item it gives up after a few seconds.
 - **Furnace watch**: if there is food cooking in a nearby furnace (or smoker/blast furnace) it sits down in front of it and watches.
 - **Curiosity**: it occasionally approaches players, passive animals, hostile mobs and dropped items, planting itself and visibly turning and tilting its head to stare at whatever caught its eye.
@@ -55,7 +67,7 @@ Use **`/minepug info`** to reveal the traits of the pug nearest to you (includin
 
 Pugs have two looks. This setting is per player and only changes how they look on your own computer:
 
-- **Banner** (default): a new model drawn to match the promo banner. It has a big square head set low on the chest on a thick, wide neck, the big eyes of the classic model, a black snout that sticks out (with the classic's highlights and the tongue showing), black folded ears, a short chunky body, short thick legs (the front ones a little wider and further apart) and a tail curled over the back. When it sits, the body tilts back, a flat cream chest panel faces forward and its whole bottom rests flat on the ground, with the hind legs stretched out in front: sometimes both straight, sometimes one splayed out to the side (it picks again every time it sits). Black pugs have a black version.
+- **Banner** (default): a new model drawn to match the promo banner. It has a big square head set low on the chest on a thick, wide neck, the big eyes of the classic model, a black snout that sticks out (with the classic's highlights and the tongue showing), black folded ears, a short chunky body, short thick legs (the front ones a little wider and further apart) and a tail curled over the back. When it sits, the body tilts back, a flat cream chest panel faces forward and its whole bottom rests flat on the ground, with the hind legs stretched out in front. Every time it sits it picks a pose at random: head as high as when standing or slightly lower (never higher), and hind legs both straight or one splayed out to either side. Black pugs have a black version.
 - **Classic**: the original model and textures (MorePugMod), untouched.
 
 Switch with the client command **`/pugstyle banner`** or **`/pugstyle classic`** (plain `/pugstyle` tells you which one is on). Your choice is saved in `config/minepug-client.properties`.
@@ -96,49 +108,43 @@ PUG_PAIR_TWIN_CHANCE = 0.25     // twins when both parents are pugs
 
 ## Building
 
-Requirements: **JDK 25**. Gradle 9.7 can't read its build script under JDK 27 (`Unsupported class file major version 71`), so set `JAVA_HOME` to a JDK 25.
+Requirements: **JDK 25** in `JAVA_HOME` (JDK 27 is too new for some of the build plugins). The first build of each version downloads and prepares Minecraft; for Forge that can take over half an hour.
 
 ```
-gradlew.bat build
+gradlew.bat build                                  # 26.4.1, all three loaders
+gradlew.bat build -Pmc=26.3                        # 26.3, all three loaders
+gradlew.bat build -Pmc=26.3 -Ploaders=fabric       # just one loader
 ```
 
-The jar is written to `build/libs/minepug-1.0.0.jar`. Copy it into the `mods` folder of your Fabric 26.3 installation, **along with Fabric API** (on 26.3 the built-in registries are frozen after bootstrap, and Fabric API is required for mods to register content).
+In PowerShell, quote the version: `"-Pmc=26.3"`. The jars are written to `build/dist/`.
+
+`gradlew.bat :fabric:runClientGameTest` opens the game and checks that a sitting pug is never taller than a standing one, in every pose, and that its voice is softer and higher than a wolf's.
 
 ## Project structure
 
 ```
-src/main/java/com/minepug/
-├── Minepug.java                  # mod entrypoint (+ creative tab hook)
-├── MinepugEntityTypes.java       # "minepug:pug" entity type
-├── MinepugItems.java             # spawn egg
-├── PugEntity.java                # the pug (extends Wolf)
-├── MinepugWolf.java              # mixin access bridge
-├── MinepugConfig.java            # probabilities
-├── PugGene.java                  # inheritance rules and the carriers' snort
-├── mixin/
-│   ├── WolfMixin.java            # hidden pug gene (persisted)
-│   ├── AnimalMixin.java          # swaps the offspring for a pug
-│   ├── DefaultAttributesMixin.java # pug attributes
-│   └── client/
-│       └── EntityRenderersMixin.java    # renderer (PugRenderer)
-└── client/
-    ├── MinepugClient.java
-    ├── PugStyle.java             # banner/classic look setting (/pugstyle)
-    ├── model/PugBannerModel.java # banner-style pug model (default)
-    ├── model/PugModel.java      # classic pug model (ported from MorePugMod)
-    └── render/PugRenderer.java  # renderer using the wolf render state
-src/main/resources/assets/minepug/
-├── textures/entity/pug.png       # classic pug texture (64x64, from MorePugMod)
-├── textures/entity/pug_banner.png       # banner-style texture (+ pug_banner_black.png)
-├── textures/item/pug_spawn_egg.png
-├── items/pug_spawn_egg.json      # item model definition
-├── models/item/pug_spawn_egg.json
-├── lang/en_us.json
-├── lang/es_es.json
-└── icon.png
+src/                         # everything the loaders share
+├── main/java/com/minepug/
+│   ├── Minepug.java             # mod id and start-up message
+│   ├── MinepugEntityTypes.java  # pug and thrown Pug Ball
+│   ├── MinepugItems.java        # spawn egg and Pug Ball
+│   ├── MinepugLoot.java         # Pug Balls in dungeon chests
+│   ├── MinepugCommands.java     # /minepug
+│   ├── PugEntity.java           # the pug (extends Wolf)
+│   ├── PugGene.java             # inheritance rules and the carriers' snort
+│   ├── PugBreeding.java         # which puppy is born, and twins
+│   ├── MinepugConfig.java       # probabilities
+│   ├── mixin/                   # hidden gene in wolves, breeding hook
+│   └── client/                  # models, renderers and /pugstyle
+└── main/resources/          # textures, models, languages, item tags
+fabric/  forge/  neoforge/   # what each loader needs to start the mod
+├── src/main/                    # entry points and mod metadata
+├── src/26.3/  src/26.4.1/       # the little that changes between versions
+└── (fabric) src/gametest/       # in-game test
+versions/                    # Minecraft and loader versions for each build
 ```
 
-The pug model is a dedicated **pug-shaped model** (big head, chunky body, curled tail) ported from MorePugMod, with walk/sit/water-shake animations based on the vanilla 26.3 wolf. Babies reuse the same model, drawn at half size.
+The pug model is a dedicated **pug-shaped model** (big head, chunky body, curled tail) ported from MorePugMod, with walk/sit/water-shake animations based on the vanilla wolf. Babies reuse the same model, drawn at half size.
 
 ## Promotional material
 
@@ -150,4 +156,4 @@ MIT — see `LICENSE`.
 
 ### Pug model & texture
 
-The pug model geometry and texture come from **MorePugMod** (pugpoggg, MIT) and were ported to 26.3. Full details and the complete license text are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+The pug model geometry and texture come from **MorePugMod** (pugpoggg, MIT) and were ported to current Minecraft versions. Full details and the complete license text are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

@@ -4,10 +4,16 @@ pluginManagement {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
-		mavenCentral()
 		gradlePluginPortal()
+		mavenCentral()
 	}
 }
 
-// Should match your modid
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'minepug'
+
+// Un subproyecto por gestor de mods; el codigo comun esta en src/.
+providers.gradleProperty('loaders').get().split(',').each { include it.trim() }

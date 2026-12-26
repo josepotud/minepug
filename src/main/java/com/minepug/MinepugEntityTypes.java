@@ -1,7 +1,6 @@
 package com.minepug;
 
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.function.BiConsumer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -31,8 +30,12 @@ public final class MinepugEntityTypes {
 	private MinepugEntityTypes() {
 	}
 
-	public static void register() {
-		Registry.register(BuiltInRegistries.ENTITY_TYPE, PUG_ID, PUG);
-		Registry.register(BuiltInRegistries.ENTITY_TYPE, PUG_BALL_ID, PUG_BALL);
+	/**
+	 * Forge y NeoForge solo dejan crear estos tipos mientras registran, así que
+	 * esta clase no se puede tocar antes de que cada gestor llame aquí.
+	 */
+	public static void register(BiConsumer<Identifier, EntityType<?>> registry) {
+		registry.accept(PUG_ID, PUG);
+		registry.accept(PUG_BALL_ID, PUG_BALL);
 	}
 }

@@ -12,22 +12,18 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.minepug.Minepug"
+			"com.minepug.fabric.MinepugFabric"
 		],
 		"client": [
-			"com.minepug.client.MinepugClient"
+			"com.minepug.fabric.MinepugFabricClient"
 		]
 	},
 	"mixins": [
-		"minepug.mixins.json",
-		{
-			"config": "minepug.client.mixins.json",
-			"environment": "client"
-		}
+		"minepug.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"fabricloader": ">=${fabric_loader_min}",
+		"minecraft": "${minecraft_range_fabric}",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

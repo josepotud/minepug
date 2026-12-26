@@ -1,9 +1,9 @@
 package com.minepug;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Comparator;
 import java.util.List;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -21,11 +21,10 @@ public final class MinepugCommands {
 	private MinepugCommands() {
 	}
 
-	public static void register() {
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, selection) ->
-				dispatcher.register(Commands.literal("minepug")
-						.then(Commands.literal("info")
-								.executes(context -> showInfo(context.getSource())))));
+	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("minepug")
+				.then(Commands.literal("info")
+						.executes(context -> showInfo(context.getSource()))));
 	}
 
 	private static int showInfo(CommandSourceStack source) throws CommandSyntaxException {

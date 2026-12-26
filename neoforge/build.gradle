@@ -1,0 +1,18 @@
+apply plugin: 'net.neoforged.moddev'
+
+neoForge {
+	version = neoforge_version
+	runs {
+		client { client() }
+		server {
+			server()
+			programArgument '--nogui'
+		}
+	}
+	mods {
+		minepug { sourceSet sourceSets.main }
+	}
+}
+
+// Lo poco que cambia de una version de Minecraft a otra.
+sourceSets.main.java.srcDir "src/${minecraft_version}/java"

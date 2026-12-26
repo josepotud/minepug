@@ -4,8 +4,6 @@ import com.minepug.PugEntity;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -19,7 +17,6 @@ import net.minecraft.world.phys.AABB;
  * la hace {@link PugChaseThreatGoal} cuando puede moverse).
  */
 public class PugAlertGoal extends Goal {
-	private static final Identifier WOLF_GROWL = Identifier.withDefaultNamespace("entity.wolf.growl");
 	private static final double ALERT_RANGE = 12.0D;
 	private static final int BARK_COOLDOWN = 60;
 	private static final int ALERT_TIME = 80;
@@ -80,9 +77,7 @@ public class PugAlertGoal extends Goal {
 		this.alertTicks = ALERT_TIME;
 		if (this.pug.canPugBark(BARK_COOLDOWN)) {
 			this.pug.markPugBarked();
-			this.pug.level().registryAccess().lookupOrThrow(Registries.SOUND_EVENT)
-					.get(WOLF_GROWL)
-					.ifPresent(holder -> this.pug.playSound(holder.value(), 1.0F, 1.35F));
+			this.pug.pugBark();
 		}
 		this.pug.setIsInterested(true);
 	}

@@ -24,7 +24,9 @@ import net.minecraft.util.Mth;
  * <p>
  * Sentado se apoya con todo el culo en el suelo (un bloque plano que solo
  * se ve entonces, como el pecho) y estira las patas de atrás hacia delante:
- * unas veces las dos rectas y otras una abierta hacia un lado.
+ * unas veces las dos rectas y otras una abierta hacia un lado. Unas veces se
+ * queda agachado ({@link Sit#LOW}) y otras erguido ({@link Sit#TALL}), pero
+ * nunca es más alto que de pie.
  * <p>
  * Usa las texturas {@code pug_banner.png} / {@code pug_banner_black.png}
  * (generadas con {@code tools/gen_banner_textures.py}). El modelo clásico
@@ -34,6 +36,25 @@ import net.minecraft.util.Mth;
  * hacia -Z.
  */
 public class PugBannerModel extends EntityModel<WolfRenderState> {
+	/**
+	 * Lo que se mueve cada pieza al sentarse, respecto a la postura de pie. De
+	 * pie, las orejas llegan a 15,5 píxeles del suelo.
+	 *
+	 * @param tilt      lo que se inclina el cuerpo (trasero abajo, pecho erguido)
+	 * @param bodyY     lo que baja el cuerpo para que su esquina trasera toque el suelo
+	 * @param headY     lo que baja la cabeza: es lo que decide la altura
+	 * @param headZ     lo que va atrás la cabeza, apoyada en los hombros
+	 * @param neckY     lo que baja el cuello para enlazar la nuca con el lomo
+	 * @param neckTilt  la inclinación del cuello
+	 * @param chestY    lo que baja el pecho plano, hasta la esquina del lomo
+	 */
+	private record Sit(float tilt, float bodyY, float headY, float headZ, float neckY, float neckTilt, float chestY) {
+		/** Agachado: 14,5 píxeles, uno menos que de pie. */
+		private static final Sit LOW = new Sit(0.58F, 1.558F, 1.0F, 1.8F, 1.0F, -0.9F, 0.837F);
+		/** Erguido: 15,5 píxeles, lo mismo que de pie. */
+		private static final Sit TALL = new Sit(0.72F, 1.242F, 0.0F, 2.2F, 1.2F, -1.05F, 0.204F);
+	}
+
 	private final ModelPart head;
 	private final ModelPart neck;
 	private final ModelPart chest;
@@ -110,9 +131,8 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		// Pecho plano de cuando está sentado (solo se ve entonces): un bloque
 		// vertical 8x7x5 que tapa la cara delantera inclinada del cuerpo
 		// girado. Su cara de delante es el panel crema del banner. Va 0.1 más
-		// ancho por lado que el cuerpo para no compartir plano con él. Su
-		// arista de arriba atrás coincide con la esquina delantera del lomo
-		// inclinado y su cara de delante, con las patas delanteras.
+		// ancho por lado que el cuerpo para no compartir plano con él. Al
+		// sentarse baja hasta la esquina delantera del lomo inclinado.
 		root.addOrReplaceChild(
 				"chest",
 				CubeListBuilder.create().texOffs(0, 40)
@@ -123,8 +143,7 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		// Culo plano de sentado (solo se ve entonces): un bloque 9x5x8 apoyado
 		// en el suelo que tapa la parte de atrás del cuerpo inclinado, para que
 		// se siente con todo el trasero en el suelo. Es un poco más ancho que el
-		// cuerpo (los muslos) y va 0.1 más alto por arriba y por abajo, así su
-		// cara de arriba queda justo por encima de la esquina trasera del lomo.
+		// cuerpo (los muslos) y va 0.1 más alto por arriba y por abajo.
 		root.addOrReplaceChild(
 				"haunch",
 				CubeListBuilder.create().texOffs(28, 18)
@@ -186,7 +205,7 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 		if (lying) {
 			this.setSplootPose();
 		} else if (sitting) {
-			this.setSittingPose(pugState != null ? pugState.sitLegs : 0);
+			this.setSittingPose(pugState != null && pugState.sitTall ? Sit.TALL : Sit.LOW, pugState != null ? pugState.sitLegs : 0);
 		} else {
 			this.rightHindLeg.xRot = Mth.cos(animationPos * 0.6662F) * 1.4F * animationSpeed;
 			this.leftHindLeg.xRot = Mth.cos(animationPos * 0.6662F + (float) Math.PI) * 1.4F * animationSpeed;
@@ -212,31 +231,37 @@ public class PugBannerModel extends EntityModel<WolfRenderState> {
 	 * ({@code legs} = 0) o una abierta hacia un lado (1 = la derecha,
 	 * 2 = la izquierda).
 	 */
-	private void setSittingPose(int legs) {
-		// El cuerpo se inclina ~43° (trasero abajo, pecho erguido) y baja
-		// hasta que la esquina trasera toca el suelo; el culo plano la tapa.
-		this.body.xRot = -0.75F;
-		this.body.y += 1.2F;
+	private void setSittingPose(Sit sit, int legs) {
+		// El cuerpo se inclina (trasero abajo, pecho erguido) y baja hasta que
+		// la esquina trasera toca el suelo; el culo plano la tapa.
+		this.body.xRot = -sit.tilt;
+		this.body.y += sit.bodyY;
+		this.body.z -= 0.3F;
 		// La cola (hija del cuerpo) se endereza para seguir apuntando arriba.
-		this.tail.xRot += 0.75F;
+		this.tail.xRot += sit.tilt;
 
-		// La cabeza se apoya sobre el pecho (hundida 2 en él, encajada en los
-		// hombros), alineada con su cara de atrás.
-		this.head.y -= 2.6F;
-		this.head.z += 2.5F;
-		// El cuello baja un poco y se inclina más (~63°) para enlazar la nuca
-		// con el lomo inclinado sin escalón.
-		this.neck.y += 1.6F;
-		this.neck.xRot = -1.1F;
+		// La cabeza se apoya sobre el pecho, encajada en los hombros. No sube:
+		// sentado no puede quedar más alto que de pie.
+		this.head.y += sit.headY;
+		this.head.z += sit.headZ;
+		// El cuello se inclina más para enlazar la nuca con el lomo inclinado
+		// sin escalón.
+		this.neck.y += sit.neckY;
+		this.neck.xRot = sit.neckTilt;
+
+		// El pecho plano llega hasta la esquina delantera del lomo.
+		this.chest.y += sit.chestY;
+		this.chest.z -= 0.36F;
 
 		// Patas traseras estiradas hacia delante, tumbadas en el suelo y con
 		// la planta mirando al frente.
 		this.setStretchedHindLeg(this.rightHindLeg, -1.0F, legs == 1);
 		this.setStretchedHindLeg(this.leftHindLeg, 1.0F, legs == 2);
 
-		// Patas delanteras rectas, a ras del pecho plano.
-		this.rightFrontLeg.z -= 1.5F;
-		this.leftFrontLeg.z -= 1.5F;
+		// Patas delanteras rectas, un pelo por delante del pecho plano para no
+		// compartir plano con él.
+		this.rightFrontLeg.z -= 1.92F;
+		this.leftFrontLeg.z -= 1.92F;
 	}
 
 	/**

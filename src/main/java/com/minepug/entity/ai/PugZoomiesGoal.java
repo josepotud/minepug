@@ -4,7 +4,6 @@ import com.minepug.PugEntity;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -186,7 +185,7 @@ public class PugZoomiesGoal extends Goal {
 		// Saludo contento al reencontrarse contigo.
 		if (this.ownerReunion && this.pug.canPugBark(40)) {
 			this.pug.markPugBarked();
-			this.pug.pugPlaySound(Identifier.withDefaultNamespace("entity.wolf.growl"), 1.0F, 1.5F);
+			this.pug.pugBark();
 		}
 
 		this.pug.getNavigation().stop();

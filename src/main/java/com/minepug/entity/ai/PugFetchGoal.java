@@ -4,7 +4,6 @@ import com.minepug.PugEntity;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -238,7 +237,7 @@ public class PugFetchGoal extends Goal {
 		this.barkTicks--;
 		if (this.barkTicks <= 0) {
 			this.barkTicks = FIGHT_BARK_COOLDOWN;
-			this.pug.pugPlaySound(Identifier.withDefaultNamespace("entity.wolf.growl"), 0.9F, 1.6F);
+			this.pug.pugBark();
 			if (this.pug.onGround()) {
 				this.pug.getJumpControl().jump();
 			}
@@ -301,7 +300,7 @@ public class PugFetchGoal extends Goal {
 		this.pug.getMoveControl().setWait();
 		if (this.pug.canPugBark(40)) {
 			this.pug.markPugBarked();
-			this.pug.pugPlaySound(Identifier.withDefaultNamespace("entity.wolf.growl"), 1.0F, 1.5F);
+			this.pug.pugBark();
 		}
 		this.finished = true;
 	}

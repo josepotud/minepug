@@ -28,7 +28,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -71,6 +70,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * A pesar de todo... es un carlino.
  */
 public class PugEntity extends Wolf {
+	private static final Identifier BARK_SOUND = Identifier.withDefaultNamespace("entity.wolf.growl");
 	public static final Identifier PUG_TEXTURE = Minepug.id("textures/entity/pug.png");
 	public static final Identifier PUG_BLACK_TEXTURE = Minepug.id("textures/entity/pug_black.png");
 
@@ -97,7 +97,11 @@ public class PugEntity extends Wolf {
 		this.likesFetch = this.random.nextFloat() < 0.20F;
 		this.fetchBringer = this.likesFetch && this.random.nextFloat() < 0.40F;
 		// Al nacer (huevo, comandos...) hay una probabilidad pequeña de salir negro.
-		this.setBlack(this.random.nextFloat() < 0.15F);
+		// Solo lo sortea el servidor: como no envía los valores por defecto, un
+		// carlino claro que el cliente sorteara negro se vería negro para siempre.
+		if (!level.isClientSide()) {
+			this.setBlack(this.random.nextFloat() < 0.15F);
+		}
 	}
 
 	/**
@@ -212,10 +216,22 @@ public class PugEntity extends Wolf {
 				.ifPresent(holder -> this.playSound(holder.value(), volume, pitch));
 	}
 
-	/** Voz más aguda que la del lobo (el grito dramático del carlino). */
+	/** Todo lo que dice el carlino suena más flojo que un lobo, que va a 0,4... */
+	@Override
+	protected float getSoundVolume() {
+		return 0.3F;
+	}
+
+	/** ...y más agudo: el lobo adulto va a 1,0 y el cachorro a 1,5. */
 	@Override
 	public float getVoicePitch() {
-		return 1.4F;
+		float pitch = this.isBaby() ? 1.85F : 1.7F;
+		return pitch + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+	}
+
+	/** Ladrido de alerta, de juego o para pedir, con la voz del carlino. */
+	public void pugBark() {
+		this.pugPlaySound(BARK_SOUND, this.getSoundVolume(), this.getVoicePitch());
 	}
 
 	/** ¿Tiene calor? (bioma cálido, de día y sin lluvia) */
@@ -378,9 +394,9 @@ public class PugEntity extends Wolf {
 		}
 
 		if (pugParents > 0) {
-			this.clinginess = Mth.clamp(
+			this.clinginess = Math.clamp(
 					clinginessSum / pugParents + (this.random.nextFloat() - 0.5F) * 0.3F, 0.0F, 1.0F);
-			this.obedience = Mth.clamp(
+			this.obedience = Math.clamp(
 					obedienceSum / pugParents + (this.random.nextFloat() - 0.5F) * 0.3F, 0.0F, 1.0F);
 		}
 
@@ -395,9 +411,9 @@ public class PugEntity extends Wolf {
 
 	/** Herencia de un único padre carlino (huevo sobre el animal). */
 	public void inheritFromSingleParent(PugEntity parent) {
-		this.clinginess = Mth.clamp(
+		this.clinginess = Math.clamp(
 				parent.clinginess + (this.random.nextFloat() - 0.5F) * 0.3F, 0.0F, 1.0F);
-		this.obedience = Mth.clamp(
+		this.obedience = Math.clamp(
 				parent.obedience + (this.random.nextFloat() - 0.5F) * 0.3F, 0.0F, 1.0F);
 		this.setBlack(this.random.nextFloat() < (parent.isBlack() ? 0.5F : 0.15F));
 	}
@@ -426,20 +442,31 @@ public class PugEntity extends Wolf {
 
 	/** Patas traseras al sentarse: 0 = las dos rectas, 1 = la derecha abierta, 2 = la izquierda. */
 	private int pugSitLegs;
+	/** ¿Se ha sentado erguido, a la misma altura que de pie, o un poco más bajo? */
+	private boolean pugSitTall;
 	private boolean pugSatLastFrame;
 
 	/**
-	 * Cómo pone las patas traseras sentado (solo aspecto: lo usa el renderer
-	 * del cliente en cada frame). Cada vez que se sienta lo sortea otra vez:
-	 * la mitad de las veces las estira rectas y si no abre una hacia un lado.
+	 * Sortea cómo se sienta (solo aspecto: lo llama el renderer del cliente en
+	 * cada frame). Cada vez que se sienta cambia la altura, mitad y mitad, y
+	 * las patas traseras: la mitad de las veces las estira rectas y si no abre
+	 * una hacia un lado.
 	 */
-	public int pugSitLegs(boolean sitting) {
+	public void pugRollSitPose(boolean sitting) {
 		if (sitting && !this.pugSatLastFrame) {
 			int roll = this.random.nextInt(4);
 			this.pugSitLegs = roll < 2 ? 0 : roll - 1;
+			this.pugSitTall = this.random.nextBoolean();
 		}
 		this.pugSatLastFrame = sitting;
+	}
+
+	public int pugSitLegs() {
 		return this.pugSitLegs;
+	}
+
+	public boolean pugSitsTall() {
+		return this.pugSitTall;
 	}
 
 	// ------------------------------------------------------------------

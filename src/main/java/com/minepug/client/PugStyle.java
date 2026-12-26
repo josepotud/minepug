@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Properties;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Aspecto con el que se dibujan los carlinos en este cliente:
@@ -27,6 +26,7 @@ public enum PugStyle {
 	private static final String KEY = "pug_style";
 
 	private static PugStyle current = BANNER;
+	private static Path file;
 
 	public static PugStyle get() {
 		return current;
@@ -50,12 +50,10 @@ public enum PugStyle {
 		return null;
 	}
 
-	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
-	}
-
-	public static void load() {
-		Path path = file();
+	/** Lee el aspecto guardado. Cada gestor de mods dice dónde está su carpeta de configuración. */
+	public static void load(Path configDir) {
+		file = configDir.resolve(FILE_NAME);
+		Path path = file;
 		if (!Files.exists(path)) {
 			return;
 		}
@@ -72,7 +70,7 @@ public enum PugStyle {
 	}
 
 	private static void save() {
-		Path path = file();
+		Path path = file;
 		Properties properties = new Properties();
 		properties.setProperty(KEY, current.id());
 		try {

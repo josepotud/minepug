@@ -1,47 +1,24 @@
 package com.minepug;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Minepug — cruza lobos con el gen carlino oculto para conseguir un carlino (pug).
+ * <p>
+ * Todo lo de {@code src/} es común a los tres gestores de mods. Lo que cada
+ * uno hace a su manera (registrar, eventos, metadatos) está en {@code fabric/},
+ * {@code forge/} y {@code neoforge/}.
  */
-public class Minepug implements ModInitializer {
+public final class Minepug {
 	public static final String MOD_ID = "minepug";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	/** Pestaña "Huevos generadores" del inventario creativo. */
-	private static final ResourceKey<CreativeModeTab> SPAWN_EGGS_TAB =
-			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("spawn_eggs"));
+	private Minepug() {
+	}
 
-	/** Pestaña "Herramientas y utilidades" del inventario creativo. */
-	private static final ResourceKey<CreativeModeTab> TOOLS_TAB =
-			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities"));
-
-	@Override
-	public void onInitialize() {
-		MinepugEntityTypes.register();
-		MinepugItems.register();
-		MinepugCommands.register();
-		MinepugLoot.register();
-
-		// Añade el huevo de carlino a la pestaña de huevos generadores, tras el del lobo.
-		CreativeModeTabEvents.modifyOutputEvent(SPAWN_EGGS_TAB).register(output -> {
-			output.insertAfter(Items.WOLF_SPAWN_EGG, MinepugItems.PUG_SPAWN_EGG);
-		});
-
-		// La pelota de carlino aparece en herramientas y utilidades.
-		CreativeModeTabEvents.modifyOutputEvent(TOOLS_TAB).register(output -> {
-			output.accept(MinepugItems.PUG_BALL);
-		});
-
+	public static void ready() {
 		LOGGER.info("¡Minepug listo! Cruza dos lobos que resoplen para conseguir un carlino.");
 	}
 

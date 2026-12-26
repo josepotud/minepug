@@ -1,12 +1,11 @@
 # Third-party notices
 
-Minepug is an unofficial, third-party mod built **for** Minecraft Java Edition 26.3
-*Wilderness Bound*. It is **not** part of Minecraft, the *Wilderness Bound* drop,
-or Mojang Studios, and it is not affiliated with or endorsed by Mojang or Microsoft.
+Minepug is an unofficial, third-party mod built **for** Minecraft Java Edition.
+It is **not** part of Minecraft, any Minecraft drop, or Mojang Studios, and it is not affiliated with or endorsed by Mojang or Microsoft.
 
 ## MorePugMod — pug model and texture
 
-The pug model (geometry of `PugModel`, ported to 26.3) and the texture
+The pug model (geometry of `PugModel`, ported to current versions) and the texture
 `assets/minepug/textures/entity/pug.png` come from **MorePugMod** by pugpoggg:
 
 - Repository: https://github.com/pugpoggg/MorePugMod-1.15.2

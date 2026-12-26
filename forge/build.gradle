@@ -1,0 +1,39 @@
+apply plugin: 'net.minecraftforge.gradle'
+
+minecraft {
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			args '--mixin.config', 'minepug.mixins.json'
+		}
+		register('client')
+		register('server') {
+			args '--nogui'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${forge_version}")
+}
+
+tasks.named('jar') {
+	manifest.attributes 'MixinConfigs': 'minepug.mixins.json'
+}
+
+// Lo poco que cambia de una version de Minecraft a otra.
+sourceSets.main.java.srcDir "src/${minecraft_version}/java"
+
+// Forge solo encuentra el mod al jugar desde Gradle si clases y recursos van juntos.
+sourceSets.each {
+	def together = layout.buildDirectory.dir("sourcesSets/${it.name}")
+	it.output.resourcesDir = together
+	it.java.destinationDirectory = together
+}

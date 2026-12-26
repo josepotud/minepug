@@ -1,6 +1,6 @@
 package com.minepug;
 
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -18,25 +18,22 @@ public final class MinepugLoot {
 	private MinepugLoot() {
 	}
 
-	public static void register() {
-		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-			if (!source.isBuiltin()) {
-				return;
-			}
-			String path = key.identifier().getPath();
-			if (!path.equals("chests/simple_dungeon")
-					&& !path.equals("chests/village/village_plains_house")
-					&& !path.equals("chests/village/village_savanna_house")
-					&& !path.equals("chests/abandoned_mineshaft")) {
-				return;
-			}
+	/** ¿Es uno de los cofres en los que puede salir la pelota? */
+	public static boolean hasPugBall(Identifier table) {
+		return switch (table.getPath()) {
+			case "chests/simple_dungeon",
+					"chests/village/village_plains_house",
+					"chests/village/village_savanna_house",
+					"chests/abandoned_mineshaft" -> true;
+			default -> false;
+		};
+	}
 
-			// Un pool extra que casi siempre sale vacío (96 %) y a veces
-			// contiene la pelota (4 %).
-			tableBuilder.withPool(LootPool.lootPool()
-					.setRolls(ContextIntProviders.exactly(1))
-					.add(LootItem.lootTableItem(MinepugItems.PUG_BALL).setWeight(PUG_BALL_WEIGHT))
-					.add(EmptyLootItem.emptyItem().setWeight(EMPTY_WEIGHT)));
-		});
+	/** Un pool extra que casi siempre sale vacío (96 %) y a veces contiene la pelota (4 %). */
+	public static LootPool.Builder pugBallPool() {
+		return LootPool.lootPool()
+				.setRolls(ContextIntProviders.exactly(1))
+				.add(LootItem.lootTableItem(MinepugItems.PUG_BALL).setWeight(PUG_BALL_WEIGHT))
+				.add(EmptyLootItem.emptyItem().setWeight(EMPTY_WEIGHT));
 	}
 }

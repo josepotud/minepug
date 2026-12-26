@@ -1,36 +1,60 @@
+// Los plugins se declaran aqui, sin aplicarlos, para que los tres gestores
+// compartan el mismo cargador de clases de Gradle.
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+	id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
+	id 'net.minecraftforge.gradle' version '7.0.42' apply false
+	id 'net.neoforged.moddev' version '2.0.152' apply false
 }
 
-repositories {
-	// Loom adds the essential repositories (Minecraft, Fabric, libraries) automatically.
+def mc = providers.gradleProperty('mc').get()
+def versionFile = file("versions/${mc}.properties")
+if (!versionFile.exists()) {
+	throw new GradleException("No hay versions/${mc}.properties: elige con -Pmc una version de Minecraft de esa carpeta")
 }
+def versionProperties = new Properties()
+versionFile.withInputStream { versionProperties.load(it) }
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+subprojects {
+	apply plugin: 'java'
 
-	// Fabric API es necesaria en 26.3: su módulo registry-sync retrasa el
-	// congelado de los registros para que los mods puedan registrar contenido.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
+	versionProperties.each { key, value -> ext.set(key, value) }
+	ext.minecraft_version = mc
 
-processResources {
-	def version = project.version
-	inputs.property "version", version
+	// Cada version de Minecraft compila en su carpeta.
+	layout.buildDirectory = file("build/${mc}")
+	base.archivesName = "minepug-${project.name}-${mc}"
 
-	filesMatching("fabric.mod.json") {
-		expand "version": version
+	// Minecraft 26.x usa Java 25. Si no hay un JDK 25, Gradle lo descarga en ~/.gradle/jdks.
+	java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+	sourceSets.main {
+		java.srcDir rootProject.file('src/main/java')
+		resources.srcDir rootProject.file('src/main/resources')
 	}
-}
 
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = 'UTF-8'
+		options.release = 25
+	}
 
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	tasks.named('processResources') {
+		def values = versionProperties.collectEntries { key, value -> [(key.toString()): value.toString()] }
+		values.version = project.version.toString()
+		values.minecraft_version = mc
+		inputs.properties values
+		filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+			expand values
+		}
+	}
+
+	tasks.named('jar') {
+		from(rootProject.files('LICENSE', 'THIRD_PARTY_NOTICES.md'))
+	}
+
+	// Los seis archivos para publicar acaban juntos en build/dist.
+	def dist = tasks.register('dist', Copy) {
+		from tasks.named('jar')
+		into rootProject.layout.buildDirectory.dir('dist')
+	}
+	tasks.named('build') { dependsOn dist }
 }
