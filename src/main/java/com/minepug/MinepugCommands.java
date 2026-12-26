@@ -13,7 +13,7 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 
 /**
  * Comando {@code /minepug info}: revela los rasgos ocultos del carlino
- * más cercano (generación, faldero, obediencia y si es negro).
+ * más cercano (faldero, obediencia y si es negro).
  */
 public final class MinepugCommands {
 	private static final double SEARCH_RANGE = 10.0D;
@@ -47,12 +47,10 @@ public final class MinepugCommands {
 		PugEntity pug = pugs.stream()
 				.min(Comparator.comparingDouble(player::distanceToSqr))
 				.orElseThrow();
-		int generation = ((MinepugWolf) pug).minepug$getGeneration();
 
 		source.sendSuccess(() -> Component.literal(String.format(
-				"%s | generación %d | faldero %.0f%% | obediencia %.0f%% | %s | %s",
+				"%s | faldero %.0f%% | obediencia %.0f%% | %s | %s",
 				pug.getName().getString(),
-				generation,
 				pug.getClinginess() * 100.0F,
 				pug.getObedience() * 100.0F,
 				pug.isBlack() ? "carlino negro" : "carlino leonado",

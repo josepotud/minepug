@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Minepug — cría lobos domesticados durante generaciones para conseguir un carlino (pug).
+ * Minepug — cruza lobos con el gen carlino oculto para conseguir un carlino (pug).
  */
 public class Minepug implements ModInitializer {
 	public static final String MOD_ID = "minepug";
@@ -42,7 +42,7 @@ public class Minepug implements ModInitializer {
 			output.accept(MinepugItems.PUG_BALL);
 		});
 
-		LOGGER.info("¡Minepug listo! Cría lobos domesticados durante generaciones para conseguir un carlino.");
+		LOGGER.info("¡Minepug listo! Cruza dos lobos que resoplen para conseguir un carlino.");
 	}
 
 	public static Identifier id(String path) {

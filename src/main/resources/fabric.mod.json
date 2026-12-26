@@ -3,7 +3,7 @@
 	"id": "minepug",
 	"version": "${version}",
 	"name": "Minepug",
-	"description": "Cría lobos domesticados durante generaciones: cuantas más generaciones tengan los padres, más probable es que el cachorro sea un carlino (pug).",
+	"description": "Algunos lobos llevan oculto el gen carlino y a veces resoplan. Cruza dos de ellos y puede que el cachorro sea un carlino (pug).",
 	"authors": [
 		"minepug"
 	],

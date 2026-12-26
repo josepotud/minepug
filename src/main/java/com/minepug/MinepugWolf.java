@@ -10,10 +10,13 @@ import net.minecraft.world.item.DyeColor;
  * esta interfaz en tiempo de ejecución gracias al mixin.
  */
 public interface MinepugWolf {
-	/** Generación de cría: 0 para un lobo recién domesticado, +1 por cada generación criada. */
-	int minepug$getGeneration();
+	/**
+	 * ¿Lleva una copia oculta del gen carlino? Solo tiene sentido en los lobos:
+	 * los carlinos tienen siempre las dos copias (ver {@link PugGene}).
+	 */
+	boolean minepug$carriesPugGene();
 
-	void minepug$setGeneration(int generation);
+	void minepug$setCarriesPugGene(boolean carrier);
 
 	/** Acceso al setter privado del color de collar de los lobos. */
 	void minepug$setCollarColor(DyeColor color);

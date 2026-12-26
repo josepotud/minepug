@@ -46,7 +46,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * El carlino (pug): un perro que nace al criar lobos domesticados de varias generaciones.
+ * El carlino (pug): un perro que nace al cruzar dos lobos con el gen carlino (ver {@link PugGene}).
  * <p>
  * Extiende {@link Wolf} y añade su propia personalidad:
  * <ul>
@@ -581,7 +581,6 @@ public class PugEntity extends Wolf {
 					baby.setTame(true, true);
 					((MinepugWolf) baby).minepug$setCollarColor(this.getCollarColor());
 				}
-				((MinepugWolf) baby).minepug$setGeneration(((MinepugWolf) this).minepug$getGeneration() + 1);
 				baby.inheritFromParents(this, (Wolf) partner);
 			}
 			return baby;

@@ -4,6 +4,7 @@ import com.minepug.MinepugConfig;
 import com.minepug.MinepugEntityTypes;
 import com.minepug.MinepugWolf;
 import com.minepug.PugEntity;
+import com.minepug.PugGene;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -16,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Intercepta la cría de animales justo cuando se va a crear la cría de lobo:
- * si ambos padres son lobos (o carlinos), calcula las generaciones que llevan
- * detrás y, con la probabilidad correspondiente, cambia la cría por un carlino.
- * Dos carlinos siempre tienen carlinos, y a veces nacen camadas (gemelos).
+ * si ambos padres son lobos (o carlinos), cada uno puede pasarle el gen carlino
+ * (ver {@link PugGene}). Con dos copias la cría se cambia por un carlino y con
+ * una nace un lobo portador. A veces nacen camadas (gemelos).
  */
 @Mixin(Animal.class)
 public abstract class AnimalMixin {
@@ -41,32 +42,23 @@ public abstract class AnimalMixin {
 			return offspring;
 		}
 
-		int parentsGeneration = Math.max(
-				((MinepugWolf) mother).minepug$getGeneration(),
-				((MinepugWolf) father).minepug$getGeneration()
-		);
-		int childGeneration = parentsGeneration + 1;
-
-		// Dos carlinos siempre tienen carlinos; mezcla con lobo (o lobo+lobo)
-		// usa la probabilidad por generaciones.
-		boolean bothPugs = mother instanceof PugEntity && father instanceof PugEntity;
-		boolean isPug = bothPugs || level.getRandom().nextDouble() < MinepugConfig.pugChance(parentsGeneration);
-		if (!isPug) {
-			// Cachorro de lobo normal: se sigue contando el linaje.
-			((MinepugWolf) offspring).minepug$setGeneration(childGeneration);
+		boolean fromMother = PugGene.passesOn(mother, level.getRandom());
+		boolean fromFather = PugGene.passesOn(father, level.getRandom());
+		if (offspring instanceof PugEntity) {
+			// Dos carlinos: la cría ya es un carlino, con la personalidad y el
+			// color heredados dentro de la entidad.
+			this.minepug$maybeSpawnTwin(level, mother, father);
 			return offspring;
 		}
-		if (offspring instanceof PugEntity existingPug) {
-			// La cría ya es un carlino (padres carlinos): solo ajusta la generación
-			// (la personalidad y el color ya se heredaron dentro de la entidad).
-			((MinepugWolf) existingPug).minepug$setGeneration(childGeneration);
-			this.minepug$maybeSpawnTwin(level, mother, father, childGeneration);
-			return existingPug;
+		if (!fromMother || !fromFather) {
+			// Cachorro de lobo: con una sola copia del gen es portador.
+			((MinepugWolf) offspring).minepug$setCarriesPugGene(fromMother || fromFather);
+			return offspring;
 		}
 
 		PugEntity pug = MinepugEntityTypes.PUG.create(level, EntitySpawnReason.BREEDING);
 		if (pug == null) {
-			((MinepugWolf) offspring).minepug$setGeneration(childGeneration);
+			((MinepugWolf) offspring).minepug$setCarriesPugGene(true);
 			return offspring;
 		}
 
@@ -79,24 +71,22 @@ public abstract class AnimalMixin {
 					DyeColor.getMixedColor(level, mother.getCollarColor(), father.getCollarColor())
 			);
 		}
-		((MinepugWolf) pug).minepug$setGeneration(childGeneration);
 		// Personalidad y color heredados de los padres carlinos (si los hay).
 		pug.inheritFromParents(mother, father);
 
-		this.minepug$maybeSpawnTwin(level, mother, father, childGeneration);
+		this.minepug$maybeSpawnTwin(level, mother, father);
 
 		return pug;
 	}
 
 	/**
-	 * Camadas: probabilidad pequeña de que nazca otro carlino gemelo,
-	 * que sube con las generaciones de los padres.
+	 * Camadas: probabilidad pequeña de que nazca otro carlino gemelo, mayor
+	 * si los dos padres son carlinos.
 	 */
-	private void minepug$maybeSpawnTwin(ServerLevel level, Wolf mother, Wolf father, int childGeneration) {
-		// La probabilidad depende de la generación de los padres (la de la
-		// cría menos uno): padres de generación 0 → 10 %.
-		int parentsGeneration = Math.max(0, childGeneration - 1);
-		double twinChance = Math.min(0.10D + 0.05D * parentsGeneration, 0.35D);
+	private void minepug$maybeSpawnTwin(ServerLevel level, Wolf mother, Wolf father) {
+		double twinChance = mother instanceof PugEntity && father instanceof PugEntity
+				? MinepugConfig.PUG_PAIR_TWIN_CHANCE
+				: MinepugConfig.TWIN_CHANCE;
 		if (level.getRandom().nextDouble() >= twinChance) {
 			return;
 		}
@@ -112,7 +102,6 @@ public abstract class AnimalMixin {
 					DyeColor.getMixedColor(level, mother.getCollarColor(), father.getCollarColor())
 			);
 		}
-		((MinepugWolf) twin).minepug$setGeneration(childGeneration);
 		twin.inheritFromParents(mother, father);
 		twin.setBaby(true);
 		twin.snapTo(mother.getX(), mother.getY(), mother.getZ(), 0.0F, 0.0F);
